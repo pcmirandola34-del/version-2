@@ -48,9 +48,9 @@ const AVULSA = require('./avulsa.cjs');
 // Os blocos de textos.cjs e onde cada um começa na página: os mesmos de COMPONENTES,
 // em scripts/site-novo/gerar.cjs. Bloco novo lá: pôr aqui também (o programa avisa)
 const SECOES = {
-  Topo: '#topo', Plataforma: '#plataforma', Reservas: '#reservas', Depoimento: '#depoimento',
-  ParaQuem: '#para-quem', Ferramentas: '#resultados', Planos: '#planos', Duvidas: '#duvidas',
-  Agendar: '#agendar', VoltarAoTopo: '.topo',
+  Topo: '#topo', Problema: '#problema', Plataforma: '#plataforma', Reservas: '#reservas',
+  Proprietario: '#proprietario', Ferramentas: '#resultados', Depoimento: '#depoimento',
+  ParaQuem: '#para-quem', Planos: '#planos', Duvidas: '#duvidas', Agendar: '#agendar', VoltarAoTopo: '.topo',
 };
 
 // Iguais aos de scripts/site-novo/html.cjs: o que é texto para gente num atributo, e
@@ -174,13 +174,13 @@ function gerar() {
   // O botão de idioma (o da barra e o do menu do celular): daqui, volta para o português
   trocar(/href="en\/index\.html"([^>]*?)hreflang="en"/g, 'href="../index.html"$1hreflang="pt-BR"', 2, 'botão de idioma (href="en/index.html" … hreflang="en")');
   // Os arquivos da página, vistos de dentro de en/
-  trocar(new RegExp(`(\\s(?:src|href)=")(${PASTAS})`, 'g'), '$1../$2', null, 'endereço de arquivo da página');
+  trocar(new RegExp(`(\\s(?:src|href|data-maquete)=")(${PASTAS})`, 'g'), '$1../$2', null, 'endereço de arquivo da página');
   saida = saida.replace(/(\ssrcset=")([^"]+)"/g, (tudo, abre, valor) => `${abre}${valor.split(',').map((p) => p.trim().replace(new RegExp(`^(${PASTAS})`), '../$1')).join(', ')}"`);
   // O site da Homio, na versão em inglês de lá (o app, o WhatsApp e o checkout são os mesmos)
   trocar(/href="https:\/\/www\.homio\.com\.br\/(?!en(?:\/|"))([^"]*)"/g, (tudo, resto) => `href="https://www.homio.com.br/en${resto ? '/' + resto : ''}"`, null, 'link para o site da Homio');
   trocar(/<!DOCTYPE html>\n/, '<!DOCTYPE html>\n<!-- GERADO do index.html por scripts/idioma/ingles.cjs: não editar à mão. -->\n', 1, '<!DOCTYPE html>');
 
-  const sobrou = saida.match(new RegExp(`\\s(?:src|href)="${PASTAS}[^"]*"`));
+  const sobrou = saida.match(new RegExp(`\\s(?:src|srcset|href|data-maquete)="${PASTAS}[^"]*"`));
   if (sobrou) throw new Error(`Sobrou endereço sem "../" na cópia: ${sobrou[0].trim()}`);
   return { saida, textos: trocas.length };
 }

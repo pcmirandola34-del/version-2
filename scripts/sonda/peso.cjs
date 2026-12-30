@@ -29,7 +29,7 @@ const { abrir, servir, esperar: dormir, RAIZ } = require('../chrome.cjs');
 
 const [largura = '1440', lento = '1', pasta = '.'] = process.argv.slice(2);
 // As seções da página, na ordem em que aparecem
-const PARADAS = ['topo', 'plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
+const PARADAS = ['topo', 'problema', 'plataforma', 'reservas', 'proprietario', 'resultados', 'depoimento', 'para-quem', 'planos', 'duvidas', 'agendar'];
 const MEDIR = 4000;
 
 const TIPOS = {

@@ -4,7 +4,7 @@
 //
 // Cada desenho é um pedaço da tela do sistema em miniatura, e mostra o que a
 // frase da ficha diz: o fundo creme, os cartões brancos, a barra lateral cor de
-// carvão e o verde-floresta são os do sistema de verdade. O roxo da Homio aparece
+// carvão e o azul-azulCheio são os do sistema de verdade. O roxo da Homio aparece
 // uma vez por desenho, no que a ficha destaca.
 // É enfeite (aria-hidden): os nomes, as datas e os valores são de exemplo, e
 // nenhum número é resultado prometido. Rótulo com letra ou número vai para os
@@ -51,14 +51,14 @@ function calendario(c) {
 
   // [linha, do dia, até o dia (do meio-dia ao meio-dia), cor, cor da letra, hóspede]
   const reservas = [
-    [0, 0.5, 3.5, 'd-floresta', 'claro', HOSPEDE],
-    [0, 4.5, 7.5, 'd-salvia'],
-    [1, -0.5, 1.5, 'd-salvia'],
-    [1, 2.5, 5.5, 'd-dourado', '', 'Carlos M.'],
-    [2, 1.5, 4.5, 'd-floresta', 'claro', 'Júlia R.'],
-    [2, 5.5, 7.5, 'd-dourado'],
-    [3, 0.5, 2.5, 'd-dourado'],
-    [3, 3.5, 6.5, 'd-musgo', 'claro', 'Marcos T.'],
+    [0, 0.5, 3.5, 'd-azul', 'claro', HOSPEDE],
+    [0, 4.5, 7.5, 'd-azul-claro'],
+    [1, -0.5, 1.5, 'd-azul-claro'],
+    [1, 2.5, 5.5, 'd-lilas', '', 'Carlos M.'],
+    [2, 1.5, 4.5, 'd-azul', 'claro', 'Júlia R.'],
+    [2, 5.5, 7.5, 'd-lilas'],
+    [3, 0.5, 2.5, 'd-lilas'],
+    [3, 3.5, 6.5, 'd-azul-medio', 'claro', 'Marcos T.'],
   ];
 
   return [
@@ -67,7 +67,7 @@ function calendario(c) {
     seletor,
     c.cartao(COM_LATERAL, 46, DIR - COM_LATERAL, 158),
     // O fim de semana, mais escuro
-    c.ret('d-nevoa', X0, 46.5, DIA * 2, 157, 0),
+    c.ret('d-fundo', X0, 46.5, DIA * 2, 157, 0),
     dias.map((dia, i) => c.tc(X0 + (i + 0.5) * DIA, 57.5, dia, { tam: 12, peso: 600, cor: 'suave', ancora: 'meio' })),
     unidades.map((u, i) => [
       c.risco(COM_LATERAL, TOPO + i * LINHA, DIR - COM_LATERAL),
@@ -116,7 +116,7 @@ function unidades(c) {
           c.t(COM_LATERAL + 54, y + 24, nome, { max: DIR - 10 - wTipo - 8 - COM_LATERAL - 54 }),
           c.icone('pessoa', COM_LATERAL + 53, y + 30.5, { tam: 13, cor: 'suave' }),
           c.t(COM_LATERAL + 70, y + 42, cabem, { tam: 12, peso: 600, cor: 'suave' }),
-          c.etiqueta(DIR - 10, y + 15, tipo, { tom: 'verde', ancora: 'fim', pad: 10 }),
+          c.etiqueta(DIR - 10, y + 15, tipo, { tom: 'azul', ancora: 'fim', pad: 10 }),
         ]),
       ];
     }),
@@ -150,7 +150,7 @@ function hospedes(c) {
       return [
         i > 0 && c.risco(xData, 76 + i * LINHA, DIR - 10 - xData),
         c.entra(1.5 + i * 0.8, [
-          c.circ(i === 0 ? 'd-floresta d-anel' : 'd-linho d-anel', COM_LATERAL + 20, cy, 6),
+          c.circ(i === 0 ? 'd-azul d-anel' : 'd-linha d-anel', COM_LATERAL + 20, cy, 6),
           c.tc(xData, cy, quando),
           c.tc(xUnidade, cy, onde, { tam: 12, peso: 600, cor: 'suave', max: DIR - 10 - c.larg(noites, 12, 600) - 8 - xUnidade }),
           c.tc(DIR - 10, cy, noites, { tam: 12, peso: 600, cor: 'suave', ancora: 'fim' }),
@@ -184,15 +184,15 @@ function servicos(c) {
         c.entra(i * 0.7, [
           c.azulejo(ESQ + 12, y + 8, 33, icone),
           c.t(ESQ + 56, y + 21, nome, { max: X2 - 10 - 8 - ESQ - 56 }),
-          c.t(ESQ + 56, y + 38, preco, { tam: 12, cor: 'verde' }),
+          c.t(ESQ + 56, y + 38, preco, { tam: 12, cor: 'azul' }),
         ]),
       ];
     }),
     c.cartao(X2, 12, DIR - X2, 192),
-    c.icone('calendario', X2 + 12, 23, { tam: 15, cor: 'verde' }),
+    c.icone('calendario', X2 + 12, 23, { tam: 15, cor: 'azul' }),
     c.t(X2 + 33, 36, ['Agenda', 'Schedule'], { peso: 800, max: DIR - X2 - 33 - 8 }),
     horario(50, 'd-cor', '09:00', MASSAGEM, 'claro', 2.2),
-    horario(100, 'd-salvia-suave', '14:30', 'Transfer', '', 3),
+    horario(100, 'd-azul-suave', '14:30', 'Transfer', '', 3),
     c.ret('d-vaga', X2 + 9, 151, DIR - X2 - 18, 42, 9),
     c.tc((X2 + DIR) / 2, 172, ['Horário livre', 'Free slot'], { tam: 12, peso: 600, cor: 'suave', ancora: 'meio', max: DIR - X2 - 30 }),
   ];
@@ -213,13 +213,13 @@ function financeiro(c) {
   return [
     c.lateral(6),
     c.t(COM_LATERAL, 32, ['Fluxo de caixa', 'Cash flow'], { tam: 15, peso: 800, max: xRealizado - 12 - 8 - COM_LATERAL }),
-    c.circ('d-floresta', xRealizado - 8, 27, 4), c.tc(xRealizado, 27, realizado, { tam: 12, peso: 600, cor: 'suave' }),
+    c.circ('d-azul', xRealizado - 8, 27, 4), c.tc(xRealizado, 27, realizado, { tam: 12, peso: 600, cor: 'suave' }),
     c.ret('d-suave d-contorno-cor', xPrevisto - 12.5, 22.5, 9, 9, 3), c.tc(xPrevisto, 27, previsto, { tam: 12, peso: 600, cor: 'suave' }),
     c.cartao(COM_LATERAL, 46, DIR - COM_LATERAL, 158),
     [92, 120, 148].map((y) => c.risco(COM_LATERAL + 10, y, DIR - COM_LATERAL - 20)),
-    c.ret('d-linho', COM_LATERAL + 10, BASE, DIR - COM_LATERAL - 20, 1.5, 0),
+    c.ret('d-linha', COM_LATERAL + 10, BASE, DIR - COM_LATERAL - 20, 1.5, 0),
     meses.map(([mes, altura, futuro], i) => [
-      c.entra(i * 0.6, el('path', { class: futuro ? 'd-previsto' : 'd-floresta', d: Cena.redondo(cx(i) - 14, BASE - altura, 28, altura, [6, 6, 0, 0]) })),
+      c.entra(i * 0.6, el('path', { class: futuro ? 'd-previsto' : 'd-azul', d: Cena.redondo(cx(i) - 14, BASE - altura, 28, altura, [6, 6, 0, 0]) })),
       c.t(cx(i), 195, mes, { tam: 12, peso: futuro ? 700 : 600, cor: futuro ? 'cor' : 'suave', ancora: 'meio' }),
     ]),
     // O valor do primeiro mês previsto
@@ -231,7 +231,7 @@ function financeiro(c) {
 function limpeza(c) {
   const X2 = 194; // onde começa o chamado
   const LIMPAR = ['Limpar', 'To clean'];
-  const quartos = [[CHALE_1, LIMPAR, 'ouro'], [CHALE_2, LIMPAR, 'ouro'], [['Chalé 03', 'Chalet 03'], ['Limpo', 'Clean'], 'verde']];
+  const quartos = [[CHALE_1, LIMPAR, 'lilas'], [CHALE_2, LIMPAR, 'lilas'], [['Chalé 03', 'Chalet 03'], ['Limpo', 'Clean'], 'azul']];
   const LINHA = 49;
   const FOTO = 96; // a altura da foto do chamado
   const estado = ['Aberto', 'Open'];
@@ -240,7 +240,7 @@ function limpeza(c) {
     c.t(ESQ + 14, 36, ['Limpeza de hoje', "Today's cleaning"], { peso: 800, max: X2 - 10 - ESQ - 26 }),
     quartos.map(([nome, como, tom], i) => {
       const y = 50 + i * LINHA;
-      const o = { tom, ancora: 'fim', pad: 9, icone: tom === 'verde' ? 'visto' : undefined };
+      const o = { tom, ancora: 'fim', pad: 9, icone: tom === 'azul' ? 'visto' : undefined };
       return [
         c.risco(ESQ, y, X2 - ESQ - 10),
         c.entra(i * 0.7, [
@@ -253,15 +253,15 @@ function limpeza(c) {
       c.cartao(X2, 12, DIR - X2, 192),
       // A foto do chamado: a parede de azulejo, a torneira e a gota
       c.recorte(Cena.redondo(X2 + 0.5, 12.5, DIR - X2 - 1, FOTO, [9.5, 9.5, 0, 0]), [
-        c.ret('d-salvia-suave', X2, 12, DIR - X2, FOTO, 0),
+        c.ret('d-azul-suave', X2, 12, DIR - X2, FOTO, 0),
         [1, 2, 3].map((i) => c.ret('d-folha', X2 + i * 40 - 1, 12, 1.5, FOTO, 0)),
         [1, 2].map((j) => c.ret('d-folha', X2, 12 + j * 34, DIR - X2, 1.5, 0)),
-        c.circ('d-salvia', X2 + 92, 62, 11),
-        c.ret('d-musgo', X2 + 56, 56, 40, 12, 6),
-        c.ret('d-musgo', X2 + 52, 56, 13, 24, 6),
-        c.ret('d-floresta', X2 + 74, 42, 5, 16, 2.5),
-        c.ret('d-floresta', X2 + 64, 39, 25, 7, 3.5),
-        c.caminho('d-musgo', `M${X2 + 58.5} 86c2.6 3.4 4 5.4 4 7.4a4 4 0 0 1-8 0c0-2 1.4-4 4-7.4z`),
+        c.circ('d-azul-claro', X2 + 92, 62, 11),
+        c.ret('d-azul-medio', X2 + 56, 56, 40, 12, 6),
+        c.ret('d-azul-medio', X2 + 52, 56, 13, 24, 6),
+        c.ret('d-azul', X2 + 74, 42, 5, 16, 2.5),
+        c.ret('d-azul', X2 + 64, 39, 25, 7, 3.5),
+        c.caminho('d-azul-medio', `M${X2 + 58.5} 86c2.6 3.4 4 5.4 4 7.4a4 4 0 0 1-8 0c0-2 1.4-4 4-7.4z`),
       ]),
     ]),
     c.entra(2.4, [
@@ -299,8 +299,8 @@ function propriedades(c) {
           c.azulejo(COM_LATERAL + 10, y + 10, 33, 'casa'),
           c.t(COM_LATERAL + 54, y + 24, nome, { max: DIR - 10 - COM_LATERAL - 54 }),
           c.t(COM_LATERAL + 54, y + 42, ocupacao, { tam: 12, peso: 600, cor: 'suave' }),
-          c.ret('d-nevoa', xBarra, y + 34, wBarra, 8, 4),
-          c.ret('d-floresta', xBarra, y + 34, wBarra * quanto / 100, 8, 4),
+          c.ret('d-fundo', xBarra, y + 34, wBarra, 8, 4),
+          c.ret('d-azul', xBarra, y + 34, wBarra * quanto / 100, 8, 4),
           c.t(DIR - 10, y + 42, `${quanto}%`, { tam: 12, peso: 800, ancora: 'fim' }),
         ]),
       ];
@@ -317,11 +317,11 @@ function extranet(c) {
   return [
     c.azulejo(ESQ, 12, 28, 'casa', { fundo: 'd-folha d-borda' }),
     c.t(ESQ + 37, 31, CHALE_2, { tam: 15, peso: 800 }),
-    c.etiqueta(DIR, 15, ['Ao vivo', 'Live'], { tom: 'verde', ponto: true, ancora: 'fim', pad: 10 }),
+    c.etiqueta(DIR, 15, ['Ao vivo', 'Live'], { tom: 'azul', ponto: true, ancora: 'fim', pad: 10 }),
     c.cartao(ESQ, 48, X2 - ESQ - 10, 156),
     c.circ('d-trilho', CX, CY, R),
     // 78% da volta
-    c.fio(Cena.arco(CX, CY, R, 0, 281), { tom: 'verde', grosso: true, k: 0.5 }),
+    c.fio(Cena.arco(CX, CY, R, 0, 281), { tom: 'azul', grosso: true, k: 0.5 }),
     c.tc(CX, CY, '78%', { tam: 18, peso: 800, ancora: 'meio' }),
     c.t(CX, 183, ['Ocupação', 'Occupancy'], { tam: 12, peso: 600, cor: 'suave', ancora: 'meio', max: X2 - ESQ - 30 }),
     c.entra(1.5, [
@@ -343,7 +343,7 @@ function canais(c) {
   const X2 = 222; // onde começam os canais
   const MEIO = 146; // onde o fio se abre em quatro
   const HUB = [70, 96];
-  const lista = [['Airbnb', 'd-dourado'], ['Booking', 'd-musgo'], ['Expedia', 'd-madeira'], [['+40 canais', '+40 channels'], 'd-linho']];
+  const lista = [['Airbnb', 'd-lilas'], ['Booking', 'd-azul-medio'], ['Expedia', 'd-roxo'], [['+40 canais', '+40 channels'], 'd-linha']];
   const cy = (i) => 32 + i * 50;
   return [
     c.fio(`M${HUB[0] + 42} ${HUB[1]}H${MEIO}`, { k: 0.6 }),
@@ -352,7 +352,7 @@ function canais(c) {
     el('g', { class: 'd-sombra d-sombra--alta' }, c.circ('d-cor', HUB[0], HUB[1], 31)),
     c.iconeNoMeio('calendario', HUB[0], HUB[1], { tam: 28, cor: 'claro' }),
     c.t(HUB[0], 162, 'Homio Stay', { peso: 800, ancora: 'meio' }),
-    c.entra(4, c.etiqueta(HUB[0], 171, ['Sincronizado', 'Synced'], { tom: 'verde', icone: 'visto', ancora: 'meio', pad: 9 })),
+    c.entra(4, c.etiqueta(HUB[0], 171, ['Sincronizado', 'Synced'], { tom: 'azul', icone: 'visto', ancora: 'meio', pad: 9 })),
     // O que vem dos canais chega à Homio Stay, e o que sai dela vai para os canais
     c.entra(1, [c.ponta(HUB[0] + 35, HUB[1], 180), c.selo(MEIO, HUB[1], 14, 'troca', { tam: 17 })]),
     lista.map(([nome, ponto], i) => c.entra(2 + i * 0.5, [
@@ -374,16 +374,16 @@ function site(c) {
   const endereco = ['suapousada.com.br', 'yourinn.com'];
   return [
     c.cartao(ESQ, 12, DIR - ESQ, 192, { rx: 12 }),
-    [0, 1, 2].map((i) => c.circ('d-linho', ESQ + 15 + i * 10, 27, 3)),
-    c.ret('d-nevoa', ESQ + 46, 17, Math.ceil(c.larg(endereco, 12, 600)) + 36, 20, 10),
-    c.icone('cadeado', ESQ + 53, 20.5, { tam: 13, cor: 'verde' }),
+    [0, 1, 2].map((i) => c.circ('d-linha', ESQ + 15 + i * 10, 27, 3)),
+    c.ret('d-fundo', ESQ + 46, 17, Math.ceil(c.larg(endereco, 12, 600)) + 36, 20, 10),
+    c.icone('cadeado', ESQ + 53, 20.5, { tam: 13, cor: 'azul' }),
     c.tc(ESQ + 71, 27, endereco, { tam: 12, peso: 600 }),
     // A capa do site: o céu, o sol e a serra
     c.recorte(Cena.redondo(ESQ + 0.5, 42, DIR - ESQ - 1, 92, 0), [
-      c.ret('d-salvia-suave', ESQ, 42, DIR - ESQ, 92, 0),
-      c.circ('d-dourado', 296, 72, 13),
-      c.caminho('d-salvia', 'M12 134V112C60 92 104 96 150 108S250 124 348 86V134z'),
-      c.caminho('d-musgo', 'M12 134v-8c70-20 130-10 190-2s100-2 146-18v28z'),
+      c.ret('d-azul-suave', ESQ, 42, DIR - ESQ, 92, 0),
+      c.circ('d-lilas', 296, 72, 13),
+      c.caminho('d-azul-claro', 'M12 134V112C60 92 104 96 150 108S250 124 348 86V134z'),
+      c.caminho('d-azul-medio', 'M12 134v-8c70-20 130-10 190-2s100-2 146-18v28z'),
     ]),
     c.t(ESQ + 16, 70, 'Pousada da Serra', { tam: 15, peso: 800 }),
     c.entra(1, campo(ESQ + 10, 'Check-in', ['12 dez', 'Dec 12'])),
@@ -397,7 +397,7 @@ function site(c) {
 function mensagens(c) {
   const lista = [
     [['Confirmação de reserva', 'Booking confirmation'], ['Na hora da reserva', 'Right after booking'], 'Email', 'carta', 'neutro'],
-    [['Lembrete de check-in', 'Check-in reminder'], ['1 dia antes', '1 day before'], 'WhatsApp', 'zap', 'verde'],
+    [['Lembrete de check-in', 'Check-in reminder'], ['1 dia antes', '1 day before'], 'WhatsApp', 'zap', 'azul'],
     [['Pesquisa pós-estadia', 'Post-stay survey'], ['1 dia depois da saída', '1 day after check-out'], 'Email', 'carta', 'neutro'],
   ];
   const X1 = 44;
@@ -431,7 +431,7 @@ function respostas(c) {
     c.avatar(ESQ + 24, 34, 14, { iniciais: 'AP' }),
     c.t(ESQ + 46, 31, HOSPEDE, { peso: 800 }),
     c.t(ESQ + 46, 46, 'WhatsApp', { tam: 12, peso: 600, cor: 'suave' }),
-    c.selo(DIR - 24, 34, 12, 'zap', { tom: 'verde', tam: 15, semSombra: true }),
+    c.selo(DIR - 24, 34, 12, 'zap', { tom: 'azul', tam: 15, semSombra: true }),
     c.entra(0.6, [
       el('g', { class: 'd-sombra' }, c.caminho('d-folha d-borda', Cena.redondo(ESQ, 66, wPergunta, 34, [13, 13, 13, 3]))),
       c.tc(ESQ + 13, 83, pergunta, { peso: 600, max: DIR - ESQ - 60 }),

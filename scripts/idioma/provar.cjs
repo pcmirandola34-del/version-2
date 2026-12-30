@@ -183,11 +183,8 @@ async function novaPagina(navegador, erros) {
     e = await estado(disco);
     conferir(e.caminho === '/en/index.html' && e.lang === 'en', 'o botão leva à página em inglês', e);
     conferir(e.secao === 'reservas', 'na mesma seção', e);
-    // Do disco o Chrome barra a letra do grifo (outra "origem"): é o único erro esperado.
-    // O aviso do console sobre ela não diz o arquivo; quem diz é o 'não carregou'
-    const outros = errosDisco.filter((t) => !/woff2|CORS/i.test(t) && !/^console: Failed to load resource: net::ERR_FAILED$/.test(t));
-    conferir(errosDisco.filter((t) => t.startsWith('não carregou')).every((t) => /\.woff2$/.test(t)), 'do disco, só a letra do grifo deixa de carregar', errosDisco);
-    conferir(outros.length === 0, 'nenhum erro além da letra do grifo, que o Chrome barra no disco', outros);
+    // Do disco a página abre sem erro nenhum: a letra vem da internet, e o resto, da pasta.
+    conferir(errosDisco.length === 0, 'do disco, nenhum erro e nenhum arquivo que não carregou', errosDisco);
     await disco.close();
   } finally {
     await navegador.close();

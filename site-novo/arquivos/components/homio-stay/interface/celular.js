@@ -4,9 +4,8 @@
 //
 // O que só existe na arte do celular (estilo.css, até 640 px de tela):
 //
-//   - As fileiras. No celular quatro listas deslizam de lado, um cartão por vez:
-//     as frentes da Plataforma, as situações do problema, os depoimentos e os
-//     planos. Quem diz que uma lista é fileira é o CSS, pela variável --desliza
+//   - A fileira dos planos. No celular os três cartões deslizam de lado, um por vez
+//     (na versão 1 outras três listas também: por isso aqui cabem várias). Quem diz que uma lista é fileira é o CSS, pela variável --desliza
 //     dela, e daqui sai o que mostra onde se está:
 //       abas     um botão por cartão, com o nome dele, numa linha que rola de lado
 //       partes   os mesmos botões com a mesma largura, lado a lado (os planos,
@@ -20,9 +19,9 @@
 //     mesmo número de itens, e com todos da altura do maior o menor ficava com
 //     um pé vazio. Entre um cartão e o vizinho a altura vai de uma à outra.
 //   - O atalho. Um link "Agendar demonstração" que flutua no pé da tela, depois
-//     do topo e até o cartão de agendar chegar. No celular o botão do cabeçalho
+//     do topo e até a cena de agendar chegar. No celular o botão do cabeçalho
 //     fica dentro do menu; este é o mesmo caminho, ao alcance do polegar. Ele
-//     leva ao cartão de agendar, e a rolagem até lá é a do rolagem.js. Quem o
+//     leva à cena de agendar, e a rolagem até lá é a do rolagem.js. Quem o
 //     pede é a variável --atalho (sim) no botão de voltar ao topo. Ele sai de
 //     cena enquanto os cartões dos planos estão na tela: ali cada cartão tem o
 //     seu botão, e dois chamados juntos disputariam o mesmo toque.
@@ -41,9 +40,6 @@ export default function celular(H) {
   // lista: a lista que pode deslizar. linhas: de onde vem cada linha do texto
   // do botão, dentro do cartão. comeca: o cartão que abre à vista.
   const FILEIRAS = [
-    { lista: '.frentes', linhas: [['.frente__n'], ['.tarja']] },
-    { lista: '.pares' },
-    { lista: '.depoimentos' },
     { lista: '.planos__lista', linhas: [['.plano__nome'], ['.plano__moeda', '.plano__valor']], comeca: '.plano--destaque' },
   ];
   const MODOS = ['abas', 'partes', 'pontos'];
@@ -265,7 +261,7 @@ export default function celular(H) {
       entradas.forEach((e) => {
         if (e.target === topo) passouDoTopo = !e.isIntersecting;
         else if (e.target === planos) nosPlanos = e.isIntersecting;
-        // O cartão de agendar chegou, ou já ficou para cima: o atalho não faz falta
+        // A cena de agendar chegou, ou já ficou para cima: o atalho não faz falta
         else noFim = e.isIntersecting || e.boundingClientRect.top < 0;
       });
       mostrar();

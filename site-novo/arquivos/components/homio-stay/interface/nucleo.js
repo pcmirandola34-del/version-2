@@ -7,13 +7,15 @@
 //   nucleo.js      esta base: ligar e desligar, pontos de quebra, curvas, quadro compartilhado
 //   fisica.js      molas: movimento que segue o alvo com impulso e balanço (H.mola)
 //   rolagem.js     rolagem suave até as seções (H.irPara)
-//   cena.js        o que acompanha a rolagem (o voltar ao topo, o fundo, o mapa)
-//   mapa.js        o calendário do topo: a reserva apontada acende com o canal dela, e o painel inclina
+//   cena.js        o que acompanha a rolagem (o voltar ao topo, o fundo)
+//   mapa.js        o calendário de reservas: a reserva apontada acende com o canal dela
 //   conta.js       a conta da comissão: a diária muda e as barras seguem com mola
-//   celular.js     só na arte do celular: as abas e os pontos das fileiras e o atalho de agendar
+//   celular.js     só na arte do celular: as abas dos planos e o atalho de agendar
 //                  (antes do adaptacao.js: quando a janela muda, ele monta ou desmonta primeiro)
 //   adaptacao.js   janela mudando de tamanho sem trancos
-//   vitrine.js     a fileira de ferramentas que passa de lado sozinha, em ciclo (carrossel)
+//   chaves.js      o quadro de chaves: cada chave abre a ficha de uma ferramenta
+//   interruptor.js "No improviso" / "Com a Homio Stay": apaga e acende a pousada
+//   maquete.js     a pousada em 3D, o passo da vez de "Um dia" e quando desligar tudo
 //   descanso.js    para as animações sem fim que estão fora da tela
 //   duvidas.js     as perguntas que abrem e fecham com mola
 //   revelar.js     elementos que aparecem ao entrar na tela e números que contam

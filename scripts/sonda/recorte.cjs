@@ -1,6 +1,6 @@
 // Recorte da Homio Stay: abre a página por um servidor local, rola até um
-// elemento e fotografa só ele, ampliado, para olhar um detalhe de perto (o mapa
-// de reservas do topo, a conta da comissão, um cartão de plano).
+// elemento e fotografa só ele, ampliado, para olhar um detalhe de perto (o calendário
+// de reservas, a conta da comissão, um cartão de plano).
 //
 // Como rodar (de qualquer pasta; precisa do Chrome e de `npm install --prefix scripts/sonda`):
 //   node scripts/sonda/recorte.cjs <seletor> [nome] [largura] [tema] [ampliação] [espera em ms] [folga em px] [altura da janela]
@@ -12,7 +12,7 @@
 // O recorte não passa da janela: para um elemento alto, aumente a altura dela.
 // Com --pairar=<seletor> em qualquer posição, o mouse para em cima desse
 // elemento antes da foto (o efeito de passar o mouse):
-//   node scripts/sonda/recorte.cjs ".vitrine" pairar 1440 claro 1 4500 0 1500 --pairar=".ficha:nth-child(2)"
+//   node scripts/sonda/recorte.cjs ".chaves" pairar 1440 claro 1 4500 0 1500 --pairar=".ficha:nth-child(2) .chave__botao"
 // Com --pasta <caminho>, fotografa outra cópia da página (ver scripts/chrome.cjs).
 // Fotos em <projeto>/.tmp/recorte/.
 

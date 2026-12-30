@@ -36,7 +36,7 @@ const CAIXA = '.homio-stay';
 const CLASSE = 'homio-stay';
 const PREFIXO = 'hst-';
 // As seções a que um link pode levar, e os dois botões do topo
-const SECOES = ['plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
+const SECOES = ['problema', 'plataforma', 'reservas', 'proprietario', 'resultados', 'depoimento', 'para-quem', 'planos', 'duvidas', 'agendar'];
 const BOTAO_DO_TOPO = '#planos';
 const CHECKOUT = ['start', 'core', 'max'].map((plano) => `https://www.auraforstay.com.br/checkout?plano=${plano}`);
 // Como o título começa em cada idioma: [chave, português, inglês]
@@ -200,9 +200,9 @@ const COLHER = (animado, prefixo) => {
     const c = getComputedStyle(el, pseudo);
     const o = {};
     // Um <svg> dentro de outro não tem display que valha; e o botão de voltar ao
-    // topo e as setas do carrossel não têm texto, então a letra deles não aparece
+    // topo e o interruptor do problema não têm texto, então a letra deles não aparece
     const noDesenho = !!el.ownerSVGElement;
-    const semTexto = !!el.closest('button.topo, button.seta');
+    const semTexto = !!el.closest('button.topo, button.interruptor__botao');
     // O controle da diária também não tem texto. O site manda todo campo herdar a
     // letra da página (o preflight do Tailwind); avulso, o navegador lhe dá a letra
     // de formulário. Nada se desenha com ela: a medida e o resto são comparados
@@ -211,7 +211,7 @@ const COLHER = (animado, prefixo) => {
     // fica em pausa (interface/descanso.js), no primeiro quadro ou já terminada,
     // conforme a hora em que a pausa chegou. Na tela, as duas páginas ficam iguais
     const emPausa = c.animationName !== 'none' && c.animationPlayState.includes('paused');
-    // Com movimento, o rodízio do calendário do topo está num canal numa página e em
+    // Com movimento, o rodízio do calendário está num canal numa página e em
     // outro na outra: as cores dele só se comparam nas rodadas paradas
     const noRodizio = animado && !!el.closest('.mapa');
     for (const p of c) {
@@ -233,7 +233,7 @@ const COLHER = (animado, prefixo) => {
     for (const el of [raiz, ...raiz.querySelectorAll('*')]) {
       const r = el.getBoundingClientRect();
       const fixo = raiz !== main;
-      const movel = animado && (el.closest('.fichas, .mapa, .conta, .topo, .cena') || el.getAnimations().length);
+      const movel = animado && (el.closest('.palco, .mapa, .conta, .topo, .cena') || el.getAnimations().length);
       lista.push({
         nome: nome(el),
         texto: el.children.length ? '' : el.textContent.replace(/\s+/g, ' ').trim(),
@@ -386,6 +386,8 @@ async function carga(browser) {
     }
 
     await percorrer(page);
+    // No celular o botão de voltar ao topo se esconde enquanto se desce, e volta ao subir
+    if (celular) { await page.evaluate(() => window.scrollBy({ top: -90, behavior: 'instant' })); await dormir(900); }
     const fim = await page.evaluate(() => {
       const rodape = document.querySelector('footer').getBoundingClientRect();
       const brilho = document.querySelector('.fundo-brilho').getBoundingClientRect();
@@ -572,11 +574,10 @@ async function idioma(browser) {
   for (const largura of [1440, 390]) {
     const p = await abrir(browser, `${LA}/en/${ROTA}`, { largura, altura: 900, celular: largura < 800, midias: REDUZIR });
     const cortes = await p.evaluate((s) => [...document.querySelectorAll(`${s} main :is(h1,h2,h3,h4,p,a,span,b,i,em,strong,small,dt,dd,summary,label,output)`)].filter((e) => {
-      // Os desenhos de enfeite cortam de propósito: no mapa do topo, a reserva que
+      // Os desenhos de enfeite cortam de propósito: no calendário, a reserva que
       // passa do último dia some na borda do calendário, como no sistema
-      if (e.closest('.fichas-janela, [aria-hidden="true"]') || !e.getClientRects().length || e.classList.contains('visualmente-oculto')) return false;
-      // Nas fileiras do celular (as listas que deslizam de lado: frentes, situações do
-      // problema, depoimentos e planos), o cartão que está para fora da tela espera o
+      if (e.closest('[aria-hidden="true"]') || !e.getClientRects().length || e.classList.contains('visualmente-oculto')) return false;
+      // Na fileira do celular (a dos planos, que desliza de lado), o cartão que está para fora da tela espera o
       // gesto, e o texto dele não foi cortado. Só conta o texto que sai do próprio
       // cartão. A mesma regra está na sonda das larguras (scripts/sonda/sonda3.cjs)
       const naFileira = () => {
@@ -644,7 +645,7 @@ async function outros(browser) {
   const calma = await abrir(browser, `${LA}/${ROTA}`, { midias: REDUZIR });
   const c = await calma.evaluate(inteira, CAIXA);
   conferir('"reduzir movimento": tudo visível', c.total === 0, c);
-  conferir('"reduzir movimento": o carrossel não anda', await calma.evaluate(() => !document.querySelector('.vitrine').classList.contains('passa')));
+  conferir('"reduzir movimento": a maquete fica na imagem, sem 3D', await calma.evaluate(() => !document.querySelector('.palco__tela, script[src*="tresd/"], script[src*="maquete"]')));
   await calma.evaluate((alvo) => document.querySelector(`.hero__acoes a[href="${alvo}"]`).click(), BOTAO_DO_TOPO);
   await dormir(250);
   conferir('"reduzir movimento": o botão leva direto, sem rolagem animada', perto(await lugar(calma, BOTAO_DO_TOPO), 84, 3), Math.round(await lugar(calma, BOTAO_DO_TOPO)));

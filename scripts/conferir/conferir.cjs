@@ -3,7 +3,8 @@
 // Abre a página no Chrome sem janela e passa item por item do roteiro
 // (roteiro.js, nesta pasta, que roda dentro da página): estrutura, os dados que
 // vêm do site do Aura (preços, prazos, depoimentos, perguntas), o que não pode
-// aparecer, links, botão de idioma e página em inglês, topo, conta da comissão, carrossel, planos, dúvidas, agendar,
+// aparecer, links, botão de idioma e página em inglês, topo, o problema e o interruptor,
+// os cinco passos de "Um dia", conta da comissão, quadro de chaves, planos, dúvidas, agendar,
 // rolagem, menu, e as situações de fora: recarregar, janela mudando de tamanho,
 // celular, link direto, "reduzir movimento", sem JavaScript e abrir do disco.
 // Os valores que a página tem de mostrar ficam numa lista só, DADOS_DO_AURA, no
@@ -15,6 +16,10 @@
 //   node scripts/conferir/conferir.cjs --leitura      só o que se lê sem esperar nada:
 //                                                     estrutura, dados do Aura, o que não
 //                                                     pode aparecer, links e idioma (segundos)
+//   node scripts/conferir/conferir.cjs --parte celular
+//                                                     só uma parte: computador, celular, janela ou
+//                                                     situacoes. As quatro juntas são a conferência
+//                                                     inteira, e podem rodar ao mesmo tempo (até três)
 //   node scripts/conferir/conferir.cjs --pasta C:/Temp/copia
 //                                                     outra cópia da página (ver scripts/chrome.cjs)
 //
@@ -58,6 +63,11 @@ function esqueleto(nome) {
 // --leitura: só os itens que leem a página parada (não medem tempo nem movimento)
 const SO_LEITURA = process.argv.includes('--leitura');
 class FimDaLeitura extends Error {}
+// --parte: só um pedaço da rodada. O relatório de cada parte tem nome próprio
+const PARTES = ['computador', 'celular', 'janela', 'situacoes'];
+const PARTE = process.argv.includes('--parte') ? process.argv[process.argv.indexOf('--parte') + 1] : '';
+if (process.argv.includes('--parte') && !PARTES.includes(PARTE)) { console.error(`--parte pede uma destas: ${PARTES.join(', ')}`); process.exit(1); }
+const faz = (parte) => !PARTE || PARTE === parte;
 
 const resultados = [];
 function anotar(item, onde, res) {
@@ -92,16 +102,15 @@ function comPrazo(promessa, oQue) {
     const foto = async (nome) => {
       try { await page.screenshot({ path: path.join(SAIDA, nome + '.png'), captureBeyondViewport: false }); } catch (e) { console.log(`        (a foto ${nome}.png não saiu: ${e.message.split('\n')[0]})`); }
     };
-    const semMapa = esqueleto('mapa.js');
     const semConta = esqueleto('conta.js');
 
-    // ── No computador ──
-    await tamanho(1440, 900, false);
     let onde = 'computador, 1440 px';
+    // ── No computador ──
+    if (faz('computador')) {
+    await tamanho(1440, 900, false);
     await ir(SITE);
-    // A ordem importa: os dados são lidos antes de qualquer item mexer na conta, e os
-    // números da faixa de reservas contam uma vez só por carga, então vêm antes de
-    // quem rola a página inteira
+    // A ordem importa: os dados são lidos antes de qualquer item mexer na conta, e o
+    // problema vem logo depois do topo, porque a seção se acende sozinha uma vez por carga
     await conferir('Abrir pelo servidor', onde, 'carregou');
     await conferir('Estrutura', onde, 'estrutura');
     await conferir('Dados do Aura: planos', onde, 'dadosPlanos');
@@ -123,20 +132,23 @@ function comPrazo(promessa, oQue) {
     if (SO_LEITURA) throw new FimDaLeitura();
     await conferir('Entrada do topo', onde, 'topo');
     await foto('topo');
-    await conferir('Calendário do topo', onde, 'mapa', semMapa);
+    await conferir('O problema e o interruptor', onde, 'problema');
+    await foto('problema');
     await conferir('Cabeçalho e anel', onde, 'cabecalho');
     await foto('cabecalho');
-    await conferir('Plataforma', onde, 'plataforma');
+    await conferir('Um dia: os cinco passos', onde, 'plataforma');
     await foto('plataforma');
+    await conferir('Calendário de reservas', onde, 'mapa');
     await conferir('Conta da comissão', onde, 'conta', semConta);
     await foto('conta');
-    await conferir('Reservas diretas', onde, 'reservas');
-    await foto('reservas');
-    await conferir('Problema e depoimentos', onde, 'depoimento');
+    await conferir('Cenas desenhadas', onde, 'cenas');
+    await conferir('O proprietário', onde, 'proprietario');
+    await foto('proprietario');
+    await conferir('Quadro de chaves', onde, 'chaves');
+    await foto('chaves');
+    await conferir('Depoimentos', onde, 'depoimento');
     await foto('depoimento');
     await conferir('Para quem', onde, 'paraQuem');
-    await conferir('Carrossel das ferramentas', onde, 'carrossel');
-    await foto('carrossel');
     await conferir('Planos', onde, 'planos');
     await foto('planos');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
@@ -148,7 +160,10 @@ function comPrazo(promessa, oQue) {
     await conferir('Um menu só, o da Homio', onde, 'menuSo');
     await conferir('Sem erro de JavaScript', onde, 'semErros');
 
+    }
+
     // ── A primeira tela num notebook comum ──
+    if (faz('situacoes')) {
     await tamanho(1366, 768, false);
     await ir(SITE);
     await conferir('Primeira tela', 'computador, 1366 × 768', 'primeiraTela');
@@ -160,6 +175,7 @@ function comPrazo(promessa, oQue) {
     await rodar('irPara', 1500);
     await page.reload({ waitUntil: 'load' });
     await conferir('Recarregar no meio', onde, 'recarregou');
+    }
 
     // ── Janela mudando de tamanho, como quem arrasta a borda ──
     async function redimensionar(nome) {
@@ -197,30 +213,34 @@ function comPrazo(promessa, oQue) {
         const por = (campo) => [1000, 920, 840, 480].map((l) => (layouts[l] ? layouts[l][campo] : '?')).join('/');
         anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && sobra <= 1,
           detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar${maior > 6 ? `, em ${pior} px de largura` : ''} (até 6) e terminou a ${final} px (até 3)${semAviso ? `; ${semAviso} larguras ficaram sem medida (o Chrome não avisou a página a tempo)` : ''}; a página passou da janela em ${sobra} px; ` +
-            `em 1000, 920, 840 e 480 px: fichas por tela ${por('fichas')}, planos por linha ${por('planos')}, perfis ${por('perfis')}, cartões de reservas ${por('cartoes')}, colunas de cada par de problema e solução ${por('lados')}, depoimentos por linha ${por('falas')}, mapa à vista ${por('mapa')}` });
+            `em 1000, 920, 840 e 480 px: chaves por linha ${por('chaves')}, planos ${por('planos')}, perfis ${por('perfis')}, depoimentos ${por('falas')}, a maquete de "Um dia" ${por('dia')}, calendário à vista ${por('mapa')}` });
       } catch (e) {
         anotar('Janela mudando de tamanho', nome, { ok: false, detalhe: 'parou: ' + e.message.split('\n')[0] });
       }
     }
-    await redimensionar('1440 → 400 → 1440 px');
+    if (faz('janela')) await redimensionar('1440 → 400 → 1440 px');
 
     // ── Celular ──
+    if (faz('celular')) {
     await tamanho(390, 844, true);
     onde = 'celular, 390 px';
     await ir(SITE);
     await conferir('Entrada do topo', onde, 'topo');
     await conferir('Primeira tela', 'celular, 390 × 844', 'primeiraTela');
     await foto('celular-topo');
-    await conferir('Plataforma', onde, 'plataforma');
+    await conferir('O problema e o interruptor', onde, 'problema');
+    await foto('celular-problema');
+    await conferir('Um dia: os cinco passos', onde, 'plataforma');
     await foto('celular-plataforma');
     await conferir('Conta da comissão', onde, 'conta', semConta);
     await foto('celular-conta');
-    await conferir('Reservas diretas', onde, 'reservas');
-    await conferir('Problema e depoimentos', onde, 'depoimento');
+    await conferir('Cenas desenhadas', onde, 'cenas');
+    await conferir('O proprietário', onde, 'proprietario');
+    await conferir('Quadro de chaves', onde, 'chaves');
+    await foto('celular-chaves');
+    await conferir('Depoimentos', onde, 'depoimento');
     await foto('celular-depoimento');
     await conferir('Para quem', onde, 'paraQuem');
-    await conferir('Carrossel das ferramentas', onde, 'carrossel');
-    await foto('celular-carrossel');
     await conferir('Planos', onde, 'planos');
     await foto('celular-planos');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
@@ -228,20 +248,28 @@ function comPrazo(promessa, oQue) {
     await conferir('Menu no celular', onde, 'menuCelular');
     await foto('celular-agendar');
     await conferir('Sem erro de JavaScript', onde, 'semErros');
+    }
 
     // ── Link direto para uma seção ──
+    if (faz('situacoes')) {
     await tamanho(1440, 900, false);
     await ir(`${SITE}?direto#planos`);
     await conferir('Link direto para uma seção', '#planos', 'linkDireto', 'planos');
+    }
 
     // ── Reduzir movimento ──
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    await ir(SITE);
-    await conferir('Reduzir movimento', 'computador, 1440 px', 'reduzido', semConta);
-    await redimensionar('reduzir movimento');
-    await tamanho(390, 844, true);
-    await ir(SITE);
-    await conferir('Reduzir movimento', 'celular, 390 px', 'reduzido', semConta);
+    if (faz('situacoes')) {
+      await tamanho(1440, 900, false);
+      await ir(SITE);
+      await conferir('Reduzir movimento', 'computador, 1440 px', 'reduzido', semConta);
+    }
+    if (faz('janela')) await redimensionar('reduzir movimento');
+    if (faz('situacoes')) {
+      await tamanho(390, 844, true);
+      await ir(SITE);
+      await conferir('Reduzir movimento', 'celular, 390 px', 'reduzido', semConta);
+    }
     await page.emulateMediaFeatures([]);
 
     // ── Sem JavaScript ──
@@ -278,6 +306,7 @@ function comPrazo(promessa, oQue) {
         await page.setJavaScriptEnabled(true);
       }
     }
+    if (faz('situacoes')) {
     await semJavaScript(1440, 900, false);
     await semJavaScript(390, 844, true);
 
@@ -285,6 +314,7 @@ function comPrazo(promessa, oQue) {
     await tamanho(1440, 900, false);
     await ir(endereco('index.html'));
     await conferir('Abrir direto do arquivo', 'file://', 'arquivo');
+    }
   } catch (e) {
     if (!(e instanceof FimDaLeitura)) anotar('A conferência', 'parou no meio', { ok: false, detalhe: e.message.split('\n')[0] });
   } finally {
@@ -292,8 +322,8 @@ function comPrazo(promessa, oQue) {
     await site.fechar();
     const falhas = resultados.filter((r) => r.tipo === 'FALHOU').length;
     const avisos = resultados.filter((r) => r.tipo === 'AVISO').length;
-    const resumo = `${SO_LEITURA ? 'Só a leitura: ' : ''}${resultados.length - falhas} de ${resultados.length} itens passaram${avisos ? `, ${avisos} deles com aviso (parte ainda não feita)` : ''}; ${falhas} falharam.`;
-    gravar(path.join(SAIDA, SO_LEITURA ? 'relatorio-leitura.txt' : 'relatorio.txt'), [`Conferência da Homio Stay, ${new Date().toLocaleString('pt-BR')}, ${versao}`, '',
+    const resumo = `${SO_LEITURA ? 'Só a leitura: ' : PARTE ? `Só a parte "${PARTE}": ` : ''}${resultados.length - falhas} de ${resultados.length} itens passaram${avisos ? `, ${avisos} deles com aviso (parte ainda não feita)` : ''}; ${falhas} falharam.`;
+    gravar(path.join(SAIDA, SO_LEITURA ? 'relatorio-leitura.txt' : PARTE ? `relatorio-${PARTE}.txt` : 'relatorio.txt'), [`Conferência da Homio Stay, ${new Date().toLocaleString('pt-BR')}, ${versao}`, '',
       ...resultados.map((r) => `${r.tipo.padEnd(6)}  ${r.item} (${r.onde}): ${r.detalhe}`), '', resumo].join('\n'));
     console.log(`\n${resumo} Relatório e fotos em ${SAIDA}`);
     process.exitCode = falhas ? 1 : 0;

@@ -1,5 +1,9 @@
 # Movimento: pouco, suave, com mola no que imita objeto (23/12/2026)
 
+> **Versão 2 (29/12/2026).** A regra continua valendo na versão 2. Saíram o carrossel e a inclinação do calendário;
+> entraram a maquete 3D ([decisão](maquete-em-3d.md)), o interruptor do problema e o
+> balanço das chaves ([estrutura](estrutura-da-versao-2.md)).
+
 **Pedido do usuário:** página rápida e fluida, "o mais rápido e menos apelativo",
 com um pouco de física em JavaScript. O sistema de interface (`interface/`) veio da
 landing irmã, a Homio Stones, com as regras que ela pagou para aprender. Aqui

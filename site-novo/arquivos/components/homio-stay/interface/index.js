@@ -11,12 +11,14 @@ import mapa from './mapa.js';
 import conta from './conta.js';
 import celular from './celular.js';
 import adaptacao from './adaptacao.js';
-import vitrine from './vitrine.js';
+import chaves from './chaves.js';
+import interruptor from './interruptor.js';
+import maquete from './maquete.js';
 import descanso from './descanso.js';
 import duvidas from './duvidas.js';
 import revelar from './revelar.js';
 
-const PARTES = [fisica, rolagem, cena, mapa, conta, celular, adaptacao, vitrine, descanso, duvidas, revelar];
+const PARTES = [fisica, rolagem, cena, mapa, conta, celular, adaptacao, chaves, interruptor, maquete, descanso, duvidas, revelar];
 
 /**
  * Liga tudo dentro da landing.

@@ -1,5 +1,5 @@
 // Sonda da Homio Stay: dúvidas pontuais de movimento e de janela.
-//   entrada    a entrada do topo, quadro a quadro: título, texto e o mapa de reservas
+//   entrada    a entrada do topo, quadro a quadro: título, texto e a imagem da pousada
 //   larguras   a janela encolhe de 1920 a 280 px de 20 em 20, sem recarregar: em que
 //              largura a página transborda, e onde algum tamanho dá um salto (tranco)
 //   voltar     sai para outra página e volta pelo navegador: a leitura continua no lugar?
@@ -45,7 +45,7 @@ const CASOS = {
       await page.screenshot({ path: path.join(SAIDA, `entrada-${String(t).padStart(4, '0')}ms.png`), captureBeyondViewport: false });
     }
     const fim = await page.evaluate(() => ({
-      apagados: [...document.querySelectorAll('.hero :is(.titulo__linha, .hero__sub, .hero__acoes), .mapa')]
+      apagados: [...document.querySelectorAll('.hero :is(.titulo__linha, .hero__sub, .hero__acoes, .palco__foto)')]
         .filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length,
     }));
     log(`entrada: no fim, ${fim.apagados} parte(s) do topo ainda apagada(s)`);
@@ -77,9 +77,7 @@ const CASOS = {
         // mais na arte do tablet (celular/celular.css), em que um depoimento recua para um
         // lado e o seguinte para o outro, e os dois continuam um embaixo do outro.
         // Um filho que vai de ponta a ponta por cima dos outros é uma linha, e não uma
-        // coluna: fica fora da conta quando sobram pelo menos dois. É o caso da linha do
-        // número em cada frente da plataforma, no tablet, com o texto e o desenho lado a
-        // lado embaixo dela, e dos dois cartões largos de reservas diretas, no celular.
+        // coluna: fica fora da conta quando sobram pelo menos dois.
         // (O scripts/conferir/roteiro.js faz a mesma conta.)
         const colunas = (s) => {
           const pai = document.querySelector(s);
@@ -98,9 +96,8 @@ const CASOS = {
           }
           return quantas;
         };
-        // As listas que deslizam de lado por conta própria (no celular, até 640 px: as
-        // frentes da plataforma, as situações do problema, os depoimentos, os planos e
-        // a linha das abas; celular/celular.css). O cartão que está para fora da tela,
+        // As listas que deslizam de lado por conta própria (no celular, até 640 px: os
+        // planos e a linha das abas; celular/celular.css). O cartão que está para fora da tela,
         // e o que há dentro dele, espera o gesto: não caiu da página. Só vale enquanto
         // a lista desliza de fato, ela mesma cabe na janela e o elemento não sai do
         // próprio cartão (texto que vaza do cartão continua contando)
@@ -121,7 +118,7 @@ const CASOS = {
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
           // Fundo, enfeite e o que rola de lado por conta própria: cortados de propósito
-          if (el.closest('.hero__fundo, .visualmente-oculto, .mapa, .fundo-brilho, .ficha, .fichas, svg, [aria-hidden="true"]')) continue;
+          if (el.closest('.hero__fundo, .visualmente-oculto, .mapa, .fundo-brilho, svg, [aria-hidden="true"]')) continue;
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
           if (r.right > raiz.clientWidth + 1 || r.left < -1) {
             if (naFileira(el)) continue;
@@ -144,16 +141,16 @@ const CASOS = {
           .map(nome);
         const mapa = document.querySelector('.mapa');
         const hero = document.querySelector('.hero');
-        const ficha = document.querySelector('.ficha');
-        const janela = document.querySelector('.fichas-janela');
+        const chaves = [...document.querySelectorAll('.chave__botao')].map((b) => Math.round(b.getBoundingClientRect().top));
+        // Nome de ferramenta que não cabe no chaveiro (é um span: a conta de cima não o vê)
+        for (const n of document.querySelectorAll('.chave__nome')) if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) cortado.push(`.chave__nome "${n.textContent.trim()}"`);
         return {
           largura, transborda: raiz.scrollWidth > raiz.clientWidth, fora: [...new Set(fora)].slice(0, 6), cortado: [...new Set(cortado)].slice(0, 6),
           titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), preco: px('.plano__valor', 'fontSize'),
           hero: hero ? Math.round(hero.getBoundingClientRect().height) : 0,
-          // fichas inteiras à vista, por tela
-          fichas: ficha && janela ? Math.max(1, Math.floor((janela.clientWidth + 2) / (ficha.getBoundingClientRect().width || 1))) : 0,
+          chaves: chaves.filter((y) => Math.abs(y - chaves[0]) <= 2).length,
           mapa: !!mapa && getComputedStyle(mapa).display !== 'none' && mapa.getClientRects().length > 0,
-          planos: colunas('.planos__lista'), perfis: colunas('.perfis'), cartoes: colunas('.difs--grade'), lados: colunas('#depoimento .par'), falas: colunas('#depoimento .depoimentos'), frentes: colunas('.frente'),
+          planos: colunas('.planos__lista'), perfis: colunas('.perfis'), garantias: colunas('.garantias'), motor: colunas('.motor'), proprietario: colunas('.proprietario__grade'), falas: colunas('.falas__grade'), dia: colunas('.dia'),
         };
       }, largura));
     }
@@ -170,12 +167,12 @@ const CASOS = {
     }
     log(saltos.length ? 'larguras: saltos de tamanho de letra:\n   ' + saltos.join('\n   ') : 'larguras: nenhum salto de tamanho de letra entre larguras vizinhas');
     const trocas = [];
-    const ARRANJOS = [['fichas', 'resultados', 'fichas por tela'], ['planos', 'planos', 'lado a lado'], ['perfis', 'para quem', 'perfis lado a lado'],
-      ['cartoes', 'reservas diretas', 'cartões lado a lado'], ['lados', 'par de problema e solução', 'colunas'], ['falas', 'depoimentos', 'por linha'], ['frentes', 'frente da plataforma (texto e desenho)', 'colunas']];
+    const ARRANJOS = [['chaves', 'quadro de ferramentas', 'chaves por linha'], ['planos', 'planos', 'lado a lado'], ['perfis', 'para quem', 'perfis lado a lado'],
+      ['garantias', 'garantias dos planos', 'lado a lado'], ['motor', 'site próprio', 'colunas'], ['proprietario', 'proprietário', 'colunas'], ['falas', 'depoimentos', 'por linha'], ['dia', 'Um dia (maquete e passos)', 'colunas']];
     for (let i = 1; i < medidas.length; i++) {
       const a = medidas[i - 1], b = medidas[i];
       for (const [chave, nome, unidade] of ARRANJOS) if (a[chave] !== b[chave]) trocas.push(`${nome} ${a[chave]} -> ${b[chave]} ${unidade} em ${b.largura}px`);
-      if (a.mapa !== b.mapa) trocas.push(`mapa de reservas ${b.mapa ? 'aparece' : 'some'} em ${b.largura}px`);
+      if (a.mapa !== b.mapa) trocas.push(`calendário de reservas ${b.mapa ? 'aparece' : 'some'} em ${b.largura}px`);
     }
     log('larguras: trocas de arranjo -> ' + (trocas.join('; ') || 'nenhuma'));
     log('larguras: título em px por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.titulo.toFixed(0)}`).join('  '));

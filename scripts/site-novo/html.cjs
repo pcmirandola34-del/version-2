@@ -47,7 +47,7 @@ const ATRIBUTOS = {
 // pathLength...)
 const IGUAIS = new Set([
   'id', 'role', 'type', 'name', 'lang', 'dir', 'href', 'target', 'rel', 'src', 'sizes', 'alt', 'title', 'placeholder',
-  'width', 'height', 'loading', 'decoding', 'min', 'max', 'step', 'start', 'cite',
+  'width', 'height', 'media', 'loading', 'decoding', 'min', 'max', 'step', 'start', 'cite',
 ]);
 // Os que valem só por estarem lá
 const SIM_OU_NAO = new Set(['open', 'hidden', 'disabled', 'reversed', 'required']);
@@ -186,6 +186,8 @@ function converter(no, { nome, textos, publico }) {
       return `src="${publico(value, onde(el))}"`;
     }
     if (name === 'srcset') return `srcSet="${variasImagens(value, el)}"`;
+    // O modelo 3D, que o interface/maquete.js pede depois: o endereço dele também muda
+    if (name === 'data-maquete') return `${name}="${publico(value, onde(el))}"`;
     if (name === 'id') ids.push([value, onde(el)]);
     if (/[{}"]/.test(value)) throw new Error(`${onde(el)}: atributo ${name} com aspas ou chaves.`);
 

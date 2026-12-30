@@ -1,9 +1,9 @@
 // Homio Stay: o roteiro da medição de navegadores
 //
 // O que a medição faz com a página, igual em todo navegador e em todo aparelho:
-// abre, espera a entrada do topo, para em cada uma das nove seções, rola a página
+// abre, espera a entrada do topo, para em cada uma das onze seções, rola a página
 // inteira e usa cada coisa que se mexe (o calendário do topo, a conta da
-// comissão, as dúvidas, o carrossel, o menu, o voltar ao topo e o botão de
+// comissão, as dúvidas, o interruptor do problema, os passos de "Um dia", o quadro de chaves, o menu, o voltar ao topo e o botão de
 // idioma). Em cada momento conta os quadros por segundo e confere se o movimento
 // chegou aonde devia.
 //
@@ -41,7 +41,7 @@ const os = require('os');
 const path = require('path');
 
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const SECOES = ['topo', 'plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
+const SECOES = ['topo', 'problema', 'plataforma', 'reservas', 'proprietario', 'resultados', 'depoimento', 'para-quem', 'planos', 'duvidas', 'agendar'];
 const CHECKOUT = 'https://www.auraforstay.com.br/checkout?plano=';
 
 /* ── O processador do computador ─────────────────────────────────── */
@@ -152,10 +152,10 @@ const INSTALAR = () => {
   // descanso.js. Se ela mudar lá e não aqui, a animação do bloco novo passa a ser
   // medida pelo próprio elemento, que é a régua mais dura: no máximo acusa à toa.
   // Fora desses blocos, só a animação sem fim conta como falha. A que tem começo e
-  // fim (a dica de dois toques da seta do carrossel, por exemplo) acaba sozinha em
+  // fim (o balanço de uma chave do quadro, por exemplo) acaba sozinha em
   // poucos segundos e não pesa: se tocou com o elemento ainda longe da tela, vai
   // para a lista das curtas, que vira nota, porque quem estava olhando não viu
-  m.BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .dif__sinal, .extranet__vivo, .plano, .agende__cartao';
+  m.BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .dif__sinal, .extranet__vivo, .garantia, .plano, .agende';
   m.animacoes = () => {
     if (!document.getAnimations) return { rodando: 0, fora: 0, quais: [], nomes: [], naBeira: 0, beira: [], curtas: [] };
     const lista = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target);
@@ -197,8 +197,7 @@ const INSTALAR = () => {
   };
 
   // O que tem entrada e espera o gesto dentro de uma fileira que desliza de lado (no
-  // celular: as frentes da plataforma, as situações do problema, os depoimentos e os
-  // planos; celular/celular.css). Quem está para fora da
+  // celular, os planos; celular/celular.css). Quem está para fora da
   // fileira só entra quando chega à tela, e descer a página não o traz. Antes de contar as
   // entradas que faltam, a ferramenta vai até cada um, desliza a fileira até ele e dá
   // tempo de a entrada acontecer. Devolve quantos foram buscados assim. Quem continuar
@@ -220,7 +219,7 @@ const INSTALAR = () => {
     return buscados;
   };
 
-  // O calendário do topo: que canal está na vez, e se o painel está inclinado ou com uma reserva acesa
+  // O calendário do primeiro passo de "Um dia": que canal está na vez, e se há uma reserva acesa
   m.olharCanais = () => {
     const c = document.querySelector('.mapa');
     if (!c) return null;
@@ -228,44 +227,11 @@ const INSTALAR = () => {
     return v.length ? v : null;
   };
   m.olharMapa = () => {
-    const c = document.querySelector('.mapa');
     const v = [];
-    if (c && c.classList.contains('mapa--inclina')) v.push('inclinado');
     if (document.querySelector('.mapa__reserva--acesa')) v.push('reserva acesa');
     return v;
   };
 
-  // O carrossel: onde está cada ficha, e quanto a fileira andou entre duas fotos.
-  // A fileira dá a volta (a ficha que sai por um lado reaparece do outro): vale a mediana
-  m.fichas = () => [...document.querySelectorAll('#resultados .ficha')].map((f) => Math.round(f.getBoundingClientRect().left * 10) / 10);
-  m.andou = (a, b) => {
-    const d = a.map((x, i) => Math.abs(x - b[i])).sort((x, y) => x - y);
-    return d.length ? d[Math.floor(d.length / 2)] : 0;
-  };
-  m.passo = () => {
-    const l = m.fichas().sort((a, b) => a - b);
-    let menor = Infinity;
-    for (let i = 1; i < l.length; i++) if (l[i] - l[i - 1] > 1) menor = Math.min(menor, l[i] - l[i - 1]);
-    return menor === Infinity ? 0 : Math.round(menor);
-  };
-  // Espera a fileira parar (0,4 s no mesmo lugar, em pelo menos quatro quadros) e conta os quadros da espera.
-  // A conta é pelo relógio, e não por quadros: navegador que desenha devagar não fica esperando à toa
-  m.fileiraParar = async (prazo = 5000) => {
-    let ultima = m.fichas();
-    let iguais = 0;
-    let desde = 0;
-    let n = 0;
-    const r0 = Date.now();
-    for (;;) {
-      await m.quadro();
-      n++;
-      const agora = m.fichas();
-      if (m.andou(ultima, agora) < 0.05) { iguais++; if (!desde) desde = Date.now(); } else { iguais = 0; desde = 0; }
-      ultima = agora;
-      const parou = iguais >= 4 && Date.now() - desde >= 380;
-      if (parou || Date.now() - r0 > prazo) return { parou, ms: Date.now() - r0, quadros: n, fichas: agora };
-    }
-  };
   return true;
 };
 
@@ -428,7 +394,7 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
 
   // Num celular de verdade não há ponteiro de mouse. Em tela de toque o roteiro só
   // usa o mouse quando o navegador não sabe tocar ou arrastar com o dedo por
-  // automação, e depois o leva para o canto: parado em cima do carrossel, o
+  // automação, e depois o leva para o canto: parado em cima do calendário, o
   // ponteiro o seguraria (a página para a fileira debaixo do mouse)
   let mouseEmCena = !aparelho.toque;
   const tirarMouse = async () => { if (mouseEmCena) await pagina.mouse.move(Math.round(aparelho.largura / 2), 12); };
@@ -513,8 +479,10 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
         return Math.abs(com - tela.measureText('Reservas diretas, sem comissão 0123').width) > 0.5;
       };
       const carregadas = (familia) => [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === familia && f.status === 'loaded').length;
-      const mapa = document.querySelector('.mapa');
-      const caixa = mapa ? mapa.getBoundingClientRect() : null;
+      const palco = document.querySelector('.palco--topo');
+      const pousada = palco && palco.querySelector('.palco__foto img');
+      const caixa = pousada ? pousada.getBoundingClientRect() : null;
+      const outrasLetras = [...new Set([...document.querySelectorAll('body *')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length).map((el) => getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '')))].filter((f) => f !== 'Montserrat');
       const partidos = [...document.querySelectorAll('.grifo')].filter((g) => g.getClientRects().length > 1).map((g) => `"${g.textContent.trim()}"`);
       const titulo = document.querySelector('.hero h1');
       return {
@@ -523,8 +491,8 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
         densidade: window.devicePixelRatio, agente: navigator.userAgent, relogio: window.__m.relogio, grosso: window.__m.grosso,
         secoes, largas: secoes.filter((s) => s.largura > largura + 0.5).map((s) => s.id),
         montserrat: { arquivos: carregadas('Montserrat'), desenha: mede('800 40px Montserrat', 'monospace') },
-        cormorant: { arquivos: carregadas('Cormorant Garamond'), desenha: mede('italic 600 40px "Cormorant Garamond"', 'monospace') },
-        mapa: caixa ? { largura: Math.round(caixa.width), altura: Math.round(caixa.height), aVista: getComputedStyle(mapa).display !== 'none' && getComputedStyle(mapa).visibility !== 'hidden' && caixa.width > 0 } : null,
+        outrasLetras,
+        pousada: caixa ? { largura: Math.round(caixa.width), altura: Math.round(caixa.height), carregou: pousada.complete && pousada.naturalWidth > 0, em3D: palco.classList.contains('palco--vivo') } : null,
         partidos,
         titulo: titulo ? { opacidade: parseFloat(getComputedStyle(titulo).opacity), texto: titulo.textContent.trim().replace(/\s+/g, ' ') } : null,
         subgrid: CSS.supports('grid-template-rows', 'subgrid'), colorMix: CSS.supports('color', 'color-mix(in srgb, red, blue)'),
@@ -540,13 +508,13 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     R.conferir(base.pronto && base.js && base.classePronto, 'o sistema de interface ligou (homioPronto, classes "js" e "pronto")', { homioPronto: base.pronto, js: base.js, pronto: base.classePronto });
     R.conferir(base.larguraJanela === aparelho.largura, `a página tem a largura do aparelho (${aparelho.largura} px)`, base.janela);
     R.conferir(base.rolavel <= base.largura, 'a página não passa da largura da tela', `página ${base.rolavel} px, tela ${base.largura} px`);
-    R.conferir(base.secoes.length === 9 && base.largas.length === 0, 'as nove seções cabem na tela', base.largas.length ? base.largas : `${base.secoes.length} seções`);
+    R.conferir(base.secoes.length === 11 && base.largas.length === 0, 'as onze seções cabem na tela', base.largas.length ? base.largas : `${base.secoes.length} seções`);
     R.conferir(base.montserrat.arquivos > 0 && base.montserrat.desenha, 'a letra Montserrat chegou', base.montserrat);
-    R.conferir(base.cormorant.arquivos > 0 && base.cormorant.desenha, 'a letra do grifo, Cormorant Garamond, chegou', base.cormorant);
+    R.conferir(base.outrasLetras.length === 0, 'nenhum texto usa outra letra', base.outrasLetras);
     R.conferir(base.partidos.length === 0, 'nenhum grifo de título partido em duas linhas', base.partidos);
     R.conferir(!!base.titulo && base.titulo.opacidade > 0.99, 'o título do topo terminou de entrar', base.titulo);
-    // No celular deitado o calendário some de propósito (css/style.css)
-    if (aparelho.altura >= 500) R.conferir(!!base.mapa && base.mapa.aVista, 'o calendário do topo aparece', base.mapa && `${base.mapa.largura} x ${base.mapa.altura} px`);
+    R.conferir(!!base.pousada && base.pousada.carregou && base.pousada.largura >= base.largura * 0.95, 'a pousada do topo aparece, de ponta a ponta', base.pousada && `${base.pousada.largura} x ${base.pousada.altura} px`);
+    R.nota('a maquete do topo', base.pousada && base.pousada.em3D ? 'em 3D' : 'na imagem (o 3D ainda não ligou, ou este navegador não o desenha)');
     R.nota('o que este navegador aceita', `subgrid ${base.subgrid ? 'sim' : 'não'}, color-mix ${base.colorMix ? 'sim' : 'não'}, text-wrap balance ${base.balance ? 'sim' : 'não'}, text-wrap pretty ${base.pretty ? 'sim' : 'não'}`);
     R.nota('como a página enxerga o aparelho', `tela ${base.janela}, densidade ${base.densidade}, ponteiro ${base.dedo ? 'de dedo' : 'de mouse'}, passar por cima ${base.comMouse ? 'sim' : 'não'}, reduzir movimento ${base.reduzir ? 'sim' : 'não'}, página de ${base.altura} px de altura`);
     if (base.grosso) R.nota('o relógio que a página enxerga anda aos saltos', `de ${Math.round(base.relogio * 10) / 10} em ${Math.round(base.relogio * 10) / 10} ms: os quadros foram contados pela quantidade no intervalo`);
@@ -556,26 +524,82 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
 
   await passo('Topo, parado', async () => {
     await noTopo();
-    let r = await medir('topo, parado', () => pagina.evaluate(() => window.__m.medir(4300, { olhar: window.__m.olharCanais })), { anim: true });
+    await medir('topo, parado', () => pagina.evaluate(() => window.__m.medir(4300)), { anim: true });
     await foto('topo', 'topo');
-    const aVista = await pagina.evaluate(() => {
-      const c = document.querySelector('.mapa');
-      if (!c || getComputedStyle(c).display === 'none') return null;
-      const q = c.getBoundingClientRect();
-      return (Math.min(q.bottom, window.innerHeight) - Math.max(q.top, 0)) / Math.max(1, q.height);
-    });
-    if (aVista === null) return; // sem calendário neste aparelho
-    if (aVista < 0.6) {
-      // No celular o calendário fica embaixo do texto: leva-se ele para o meio da tela
-      await pagina.evaluate(() => document.querySelector('.mapa').scrollIntoView({ block: 'center', behavior: 'instant' }));
-      await esperar(900);
-      r = await medir('calendário do topo, à vista', () => pagina.evaluate(() => window.__m.medir(4300, { olhar: window.__m.olharCanais })), { anim: true });
-      await foto('calendario', 'calendário do topo');
-    }
-    if (!base.reduzir) R.conferir(['direto', 'ota1', 'ota2'].every((c) => r.vistos[c] > 0), 'no calendário do topo, os três canais se revezam', r.vistos);
   });
 
-  await passo('As outras oito seções', async () => {
+  await passo('O problema e o interruptor', async () => {
+    // Medido antes das seções, porque ela se acende sozinha uma vez só
+    const ver = () => pagina.evaluate(() => ({ ligado: document.querySelector('.interruptor__botao').getAttribute('aria-checked') === 'true', solucoes: [...document.querySelectorAll('.par__saida')].map((s) => Math.round(getComputedStyle(s).opacity * 100) / 100) }));
+    const antes = await ver();
+    await pagina.evaluate(() => document.querySelector('.problema__palco').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await medir('problema, acendendo sozinho', () => pagina.evaluate(() => window.__m.medir(3600)), { anim: true });
+    const depois = await ate(ver, (v) => v.ligado && v.solucoes.every((o) => o === 1), 6000);
+    if (!base.reduzir) R.conferir(!antes.ligado && depois.chegou, 'o problema chega apagado e se acende sozinho', { antes, depois: depois.visto });
+    await foto('problema', 'o problema, aceso');
+    await pagina.evaluate(() => document.querySelector('.interruptor').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await esperar(400);
+    await acionar('.interruptor__botao');
+    const apagado = await ate(ver, (v) => !v.ligado && v.solucoes.every((o) => o === 0), 6000);
+    await acionar('.interruptor__botao');
+    const aceso = await ate(ver, (v) => v.ligado && v.solucoes.every((o) => o === 1), 6000);
+    R.conferir(apagado.chegou && aceso.chegou, 'o interruptor apaga e acende as cinco soluções', { apagado: apagado.visto, aceso: aceso.visto });
+  });
+
+  await passo('Um dia, passo por passo', async () => {
+    const visto = [];
+    for (const id of ['canais', 'mensagens', 'limpeza', 'tarifas', 'financeiro']) {
+      await pagina.evaluate((id) => {
+        const f = document.querySelector(`.frente[data-passo="${id}"]`);
+        const q = document.querySelector('.dia__quadro').getBoundingClientRect();
+        const emCima = q.width > document.querySelector('.dia').clientWidth * 0.8;
+        // O começo do passo um pouco acima da linha em que se lê
+        const linha = emCima ? (q.height + window.innerHeight) / 2 : window.innerHeight * 0.4;
+        window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - linha + Math.min(160, f.offsetHeight / 3), behavior: 'instant' });
+      }, id);
+      await medir(`um dia, ${id}`, () => pagina.evaluate(() => window.__m.medir(1600)));
+      visto.push((await ate(() => pagina.evaluate(() => {
+        const q = document.querySelector('.dia__quadro').getBoundingClientRect();
+        return { hora: document.querySelector('.dia').dataset.hora, naTela: q.top >= -1 && q.bottom <= window.innerHeight + 1, caixa: [Math.round(q.top), Math.round(q.bottom)], em3D: document.querySelector('.palco--dia').classList.contains('palco--vivo') };
+      }), (v) => v.hora === id, 4000)).visto);
+    }
+    R.conferir(visto.map((v) => v.hora).join() === 'canais,mensagens,limpeza,tarifas,financeiro', 'a hora do dia acompanha os cinco passos', visto.map((v) => v.hora));
+    R.conferir(visto.every((v) => v.naTela), 'a maquete fica inteira na tela nos cinco passos', visto.map((v) => v.caixa));
+    R.nota('a maquete de "Um dia"', visto.every((v) => v.em3D) ? 'em 3D nos cinco passos' : `em 3D em ${visto.filter((v) => v.em3D).length} dos cinco passos; nos outros, a imagem`);
+    await foto('um-dia', 'um dia, o financeiro');
+  });
+
+  await passo('Calendário de reservas', async () => {
+    // O mouse ficou onde clicou o interruptor: ali embaixo pode passar o calendário, que para com o mouse em cima.
+    // Vale também no toque: o do WebKit de teste deixa um mouse parado onde tocou
+    await pagina.mouse.move(Math.round(aparelho.largura / 2), 12);
+    await pagina.evaluate(() => document.querySelector('.mapa').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await esperar(1900); // as reservas assentam uma a uma
+    const r = await medir('calendário de reservas, à vista', () => pagina.evaluate(() => window.__m.medir(4300, { olhar: window.__m.olharCanais })), { anim: true });
+    await foto('calendario', 'calendário de reservas');
+    if (!base.reduzir) R.conferir(['direto', 'ota1', 'ota2'].every((c) => r.vistos[c] > 0), 'no calendário, os três canais se revezam', r.vistos);
+    if (!base.comMouse) return;
+    const grade = await pagina.evaluate(() => { const c = document.querySelector('.mapa__grade').getBoundingClientRect(); return { x: c.left, y: c.top, w: c.width, h: c.height }; });
+    let movimentos = 0;
+    const m = await medir('calendário, com o mouse passeando', async () => {
+      const contando = pagina.evaluate(() => window.__m.medir(2800, { olhar: window.__m.olharMapa }));
+      contando.catch(() => {});
+      const t0 = Date.now();
+      while (Date.now() - t0 < 2600) {
+        const s = (Date.now() - t0) / 1000;
+        await pagina.mouse.move(grade.x + grade.w * (0.5 + 0.42 * Math.sin(s * 2.1)), grade.y + grade.h * (0.5 + 0.38 * Math.sin(s * 3.3)));
+        movimentos++;
+      }
+      return contando;
+    });
+    R.nota('o passeio do mouse', `${movimentos} posições em 2,6 s`);
+    R.conferir(m.vistos['reserva acesa'] > 0, 'com o mouse em cima de uma reserva, ela acende', m.vistos);
+    await tirarMouse();
+    const { visto: acesa } = await ate(() => pagina.evaluate(() => !!document.querySelector('.mapa__reserva--acesa')), (v) => v === false, 4000);
+    R.conferir(!acesa, 'tirando o mouse, a reserva se apaga');
+  });
+
+  await passo('As outras dez seções', async () => {
     for (const id of SECOES.slice(1)) {
       const existe = await pagina.evaluate((id) => window.__m.irPara(id), id);
       if (!existe) { R.nota(`a seção #${id} não existe nesta página`); continue; }
@@ -639,7 +663,7 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     if (fim.botao) R.conferir(fim.botao.mostrar && fim.botao.lido >= 0.97, 'no fim da página o botão de voltar ao topo está à vista, com o anel de leitura cheio', fim.botao);
 
     // Com o dedo, como quem lê no celular: doze passadas de baixo para cima, uma atrás da outra.
-    // A primeira começa em cima do calendário do topo: é a prova de que ele não segura a rolagem
+    // A primeira começa em cima da maquete do topo: é a prova de que ela não segura a rolagem
     if (dedo.rola) {
       await noTopo();
       const PASSADAS = 12;
@@ -700,45 +724,6 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     const volta = await ate(() => pagina.evaluate(() => Math.round(window.scrollY)), (v) => v <= 1, 5000);
     R.conferir(volta.visto <= 1, 'o botão de voltar ao topo leva ao começo da página', `rolagem em ${volta.visto} px${volta.ms > 400 ? `, ${(2 + volta.ms / 1000).toFixed(1).replace('.', ',')} s depois do toque` : ''}`);
   });
-
-  if (base.comMouse) {
-    await passo('Calendário do topo, com o mouse', async () => {
-      await noTopo();
-      const caixas = await pagina.evaluate(() => {
-        const corte = (el) => {
-          const r = el.getBoundingClientRect();
-          const cima = Math.max(r.top, window.__m.fixo() + 4);
-          const baixo = Math.min(r.bottom, window.innerHeight - 4);
-          return { x: r.left, y: cima, w: r.width, h: Math.max(0, baixo - cima) };
-        };
-        const grade = document.querySelector('.mapa__grade');
-        return { hero: corte(document.querySelector('.hero')), grade: grade ? corte(grade) : null };
-      });
-      if (!caixas.grade || caixas.grade.h < 40) { R.nota('o calendário não está à vista no alto da página: o passeio do mouse não foi feito'); return; }
-      let movimentos = 0;
-      const r = await medir('calendário do topo, com o mouse passeando', async () => {
-        const contando = pagina.evaluate(() => window.__m.medir(2800, { olhar: window.__m.olharMapa }));
-        contando.catch(() => {});
-        const t0 = Date.now();
-        while (Date.now() - t0 < 2600) {
-          const s = (Date.now() - t0) / 1000;
-          const area = s < 1.2 ? caixas.hero : caixas.grade;
-          await pagina.mouse.move(area.x + area.w * (0.5 + 0.42 * Math.sin(s * 2.1)), area.y + area.h * (0.5 + 0.38 * Math.sin(s * 3.3)));
-          movimentos++;
-        }
-        return contando;
-      });
-      R.nota('o passeio do mouse', `${movimentos} posições em 2,6 s`);
-      R.conferir(r.vistos.inclinado > 0, 'com o mouse no topo, o calendário inclina', r.vistos);
-      R.conferir(r.vistos['reserva acesa'] > 0, 'com o mouse em cima de uma reserva, ela acende', r.vistos);
-      await foto('calendario-com-mouse', 'calendário, com o mouse em cima');
-      // O cabeçalho fica por cima do topo: levar o mouse até ele é sair do topo
-      await pagina.mouse.move(Math.round(aparelho.largura / 2), 12);
-      await esperar(1200);
-      const { visto: inclinado } = await ate(() => pagina.evaluate(() => document.querySelector('.mapa').classList.contains('mapa--inclina')), (v) => v === false, 5000);
-      R.conferir(!inclinado, 'tirando o mouse, o calendário volta a ficar de frente, sem 3D', inclinado ? 'continuou inclinado' : undefined);
-    });
-  }
 
   await passo('Conta da comissão', async () => {
     const tem = await pagina.evaluate(() => {
@@ -850,70 +835,23 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     R.conferir(fechou.chegou && !fechou.aberta && Math.abs(fechou.caixa - fechada.caixa) <= 1, 'a pergunta fecha, na altura de antes', { antes: fechada.caixa, depois: fechou.caixa, levou: `${fechou.levou} ms` });
   });
 
-  await passo('Carrossel das ferramentas', async () => {
-    const tem = await pagina.evaluate(() => {
-      const v = document.querySelector('#resultados .vitrine');
-      if (!v || !document.querySelector('#resultados .ficha')) return null;
-      v.scrollIntoView({ block: 'center', behavior: 'instant' });
-      const r = v.getBoundingClientRect();
-      return { cima: r.top, baixo: r.bottom };
-    });
-    if (!tem) { R.nota('o carrossel não existe nesta página'); return; }
-    // O mouse sai de cima: com ele em cima a fileira para
-    await tirarMouse();
-    await esperar(2200);
-    const a = await pagina.evaluate(() => window.__m.fichas());
-    const andando = await medir('carrossel, andando sozinho', () => pagina.evaluate(() => window.__m.medir(3000)), { anim: true });
-    const b = await pagina.evaluate(() => ({ fichas: window.__m.fichas(), passo: window.__m.passo() }));
-    const sozinho = await pagina.evaluate((p) => window.__m.andou(p.a, p.b), { a, b: b.fichas });
-    // Em 3 s a fileira anda mais de 20 px. Só que ela ganha velocidade quadro a quadro, e cada
-    // quadro conta no máximo 0,05 s (interface/vitrine.js, para não dar salto depois de uma pausa):
-    // navegador que desenha menos de 20 quadros por segundo a vê andar mais devagar que o relógio,
-    // de propósito. O piso desce junto, e nunca a zero: fileira parada continua sendo falha
-    const lento = andando.qps < 20;
-    const piso = lento ? Math.max(4, andando.qps) : 20;
-    if (!base.reduzir) R.conferir(sozinho > piso, 'o carrossel anda sozinho', `${Math.round(sozinho)} px em 3 s (uma ficha tem ${b.passo} px)${lento ? `. A ${Math.round(andando.qps)} quadros por segundo o piso é de ${Math.round(piso)} px, e não de 20: a fileira conta no máximo 0,05 s por quadro` : ''}`);
-
-    const setas = await pagina.evaluate(() => [...document.querySelectorAll('#resultados [data-passar]')].map((s) => {
-      const c = s.getBoundingClientRect();
-      return { sentido: s.dataset.passar, largura: Math.round(c.width), altura: Math.round(c.height), aVista: getComputedStyle(s).display !== 'none' && getComputedStyle(s).visibility !== 'hidden' && c.width > 0 };
-    }));
-    R.conferir(setas.length === 2 && setas.every((s) => s.aVista), 'o carrossel tem as duas setas, à vista', setas);
-    if (setas.length === 2 && setas.every((s) => s.aVista)) {
-      const avanca = '#resultados [data-passar="1"]';
-      // Com mouse: ele vai para cima da seta e a fileira para. Com o dedo: toca-se direto
-      if (!aparelho.toque) { await pagina.hover(avanca); await pagina.evaluate(() => window.__m.fileiraParar(4000)); }
-      const antes = await pagina.evaluate(() => window.__m.fichas());
-      let depois = null;
-      await medir('carrossel, passando uma ficha pela seta', async () => {
-        await acionar(avanca);
-        depois = await pagina.evaluate(() => window.__m.fileiraParar(6000));
-        return { qps: (1000 * depois.quadros) / Math.max(1, depois.ms), lentos: null, pior: null, maior: null, grosso: base.grosso };
-      });
-      const comSeta = await pagina.evaluate((p) => window.__m.andou(p.a, p.b), { a: antes, b: depois.fichas });
-      R.conferir(depois.parou && comSeta > 40 && comSeta < b.passo * 2.2, 'a seta passa uma ficha, e a fileira para', `andou ${Math.round(comSeta)} px (uma ficha tem ${b.passo} px), ${depois.parou ? 'parou' : 'NÃO parou'}`);
-      await foto('carrossel', 'carrossel, depois da seta');
+  await passo('Quadro de chaves', async () => {
+    await pagina.evaluate(() => document.querySelector('.chaves').scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await pagina.evaluate(() => window.scrollBy({ top: -120, left: 0, behavior: 'instant' }));
+    await esperar(1500);
+    const abertas = () => pagina.evaluate(() => [...document.querySelectorAll('#resultados .ficha')].map((f, i) => ({ i: i + 1, a: f.querySelector('.ficha__aberta') })).filter((f) => f.a.getClientRects().length).map((f) => ({ ficha: f.i, opaca: getComputedStyle(f.a).opacity === '1', desenho: Math.round(f.a.querySelector('.desenho').getBoundingClientRect().width) })));
+    const chegada = await abertas();
+    R.conferir(chegada.length === 1 && chegada[0].ficha === 1, 'ao chegar no quadro de chaves, só a primeira ficha está aberta', chegada);
+    for (const n of [2, 7, 12]) {
+      const seletor = `#resultados .ficha:nth-child(${n}) .chave__botao`;
+      await pagina.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), seletor);
+      await esperar(400);
+      await medirDurante(`quadro de chaves, abrindo a ficha ${n}`, 1500, () => acionar(seletor));
+      const foi = await ate(abertas, (v) => v.length === 1 && v[0].ficha === n && v[0].opaca && v[0].desenho > 100, 4000);
+      R.conferir(foi.chegou, `tocar na chave ${n} abre a ficha dela, e só ela`, foi.visto);
     }
-
-    // Arrastar a fileira para a esquerda
+    await foto('chaves', 'quadro de chaves, a última ficha');
     await tirarMouse();
-    const janela = await pagina.evaluate(() => {
-      const r = document.querySelector('#resultados .fichas-janela').getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, y0: Math.round(window.scrollY) };
-    });
-    const mao = Math.round(Math.min(170, janela.w * 0.36));
-    const a2 = await pagina.evaluate(() => window.__m.fichas());
-    await medirDurante('carrossel, arrastando a fileira', 1500, () => arrastar(janela.x + mao, janela.y, janela.x - mao, janela.y, 320));
-    const b2 = await pagina.evaluate(() => ({ fichas: window.__m.fichas(), y: Math.round(window.scrollY) }));
-    const arrastado = await pagina.evaluate((p) => window.__m.andou(p.a, p.b), { a: a2, b: b2.fichas });
-    R.conferir(arrastado > mao, `arrastar a fileira (${comoArrasta}) a leva junto`, `mão andou ${mao * 2} px, fileira andou ${Math.round(arrastado)} px`);
-    R.conferir(Math.abs(b2.y - janela.y0) <= 2, 'arrastar a fileira de lado não rola a página', `rolagem foi de ${janela.y0} a ${b2.y} px`);
-    await tirarMouse();
-    const semDesenho = await pagina.evaluate(() => {
-      const j = document.querySelector('#resultados .fichas-janela').getBoundingClientRect();
-      return [...document.querySelectorAll('#resultados .ficha')].filter((f) => { const r = f.getBoundingClientRect(); return r.right > j.left + 8 && r.left < j.right - 8 && !f.classList.contains('vista'); }).length;
-    });
-    R.conferir(semDesenho === 0, 'as fichas à vista estão com o desenho montado', semDesenho ? `${semDesenho} sem montar` : undefined);
   });
 
   await passo('Menu', async () => {
@@ -954,7 +892,6 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       planos: [...document.querySelectorAll('#planos .plano')].map((p) => { const c = p.getBoundingClientRect(); return { topo: Math.round(c.top + window.scrollY), esquerda: Math.round(c.left), largura: Math.round(c.width) }; }),
       botoes: [...document.querySelectorAll('#planos .plano__botao')].map((b) => b.href),
       agenda: [...document.querySelectorAll('#agendar a')].map((a) => a.href),
-      perfis: document.querySelectorAll('#para-quem .perfil').length,
     }));
     if (v.numeros.length) R.conferir(v.numeros.every((n) => n.contado && n.pedacos === 0), `os ${v.numeros.length} números que contam chegaram ao valor final`, v.numeros.map((n) => n.texto));
     const tres = v.planos.length === 3;
@@ -990,18 +927,6 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     if (pes) R.conferir(pes.length === 3 && pes.every((p) => p.pe >= -2 && p.pe <= 3), 'no celular, a fileira dos planos tem a altura do plano da vez: nenhum cartão com o pé cortado nem vazio', pes);
     R.conferir(v.agenda.some((h) => /homio\.com\.br\/agendar-demo/.test(h)) && v.agenda.some((h) => /^https:\/\/wa\.me\//.test(h)), 'o cartão de agendar tem a agenda da Homio e o WhatsApp', v.agenda);
 
-    // Com mouse, o cartão de perfil sobe um pouco quando o ponteiro passa por cima
-    if (base.comMouse && v.perfis) {
-      await pagina.evaluate(() => document.querySelector('#para-quem .perfil').scrollIntoView({ block: 'center', behavior: 'instant' }));
-      await esperar(1600);
-      const altura = () => pagina.evaluate(() => Math.round(document.querySelector('#para-quem .perfil').getBoundingClientRect().top * 10) / 10);
-      const antes = await altura();
-      await pagina.hover('#para-quem .perfil');
-      await esperar(500);
-      const { visto: depois } = await ate(altura, (v) => v < antes - 1, 3000);
-      R.conferir(depois < antes - 1, 'com o mouse em cima, o cartão de perfil sobe', `de ${antes} para ${depois} px`);
-      await pagina.mouse.move(Math.round(aparelho.largura / 2), 12);
-    }
   });
 
   if (fotografar) {
@@ -1200,16 +1125,15 @@ async function rodarReduzido(sessao, { url, dizer = console.log }) {
     await esperar(1500);
     const v = await pagina.evaluate(async () => {
       const m = window.__m;
-      const a = m.fichas();
       await m.pausa(1500);
-      const b = m.fichas();
       const semEntrar = [...document.querySelectorAll('[data-revelar]:not(.visivel)')].map((el) => m.nome(el));
       const rodando = document.getAnimations ? document.getAnimations().filter((x) => x.playState === 'running' && x.effect && x.effect.target).map((x) => `${x.animationName || x.transitionProperty || 'sem nome'} em ${m.nome(x.effect.target)}`) : [];
       return {
         reduzir: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         total: document.querySelectorAll('[data-revelar]').length, semEntrar: semEntrar.slice(0, 6), quantas: semEntrar.length,
         rodando: [...new Set(rodando)].slice(0, 8), quantasRodando: rodando.length,
-        carrossel: Math.round(m.andou(a, b) * 10) / 10,
+        com3D: document.querySelectorAll('.palco__tela, script[src*="tresd/"]').length,
+        aceso: document.querySelector('.interruptor__botao').getAttribute('aria-checked') === 'true' && !document.querySelector('.problema--sem'),
         sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
@@ -1227,7 +1151,8 @@ async function rodarReduzido(sessao, { url, dizer = console.log }) {
       return R;
     }
     R.conferir(v.quantas === 0, `com reduzir movimento, as ${v.total} entradas já estão à vista, sem rolar`, v.quantas ? v.semEntrar : undefined);
-    R.conferir(v.carrossel < 1, 'com reduzir movimento, o carrossel não anda sozinho', `${v.carrossel} px em 1,5 s`);
+    R.conferir(v.com3D === 0, 'com reduzir movimento, a maquete fica na imagem, sem 3D');
+    R.conferir(v.aceso, 'com reduzir movimento, o problema já chega com as soluções acesas');
     R.conferir(v.quantasRodando === 0, 'com reduzir movimento, nenhuma animação fica rodando', v.quantasRodando ? v.rodando : undefined);
     R.conferir(v.sobra <= 0, 'com reduzir movimento, a página não passa da largura da tela', `${v.sobra} px`);
     // A dúvida abre direto, sem mola

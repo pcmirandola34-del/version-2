@@ -12,10 +12,10 @@
 //   os textos         → i18n/homioStay.ts, PT e EN    (textos.cjs)
 //   tema + css + ...  → components/homio-stay/estilo.css (css.cjs)
 //   interface/*.js    → components/homio-stay/interface/ (js.cjs)
-//   assets/ em uso    → public/homio-stay/             (a letra do grifo, as imagens)
+//   assets/ em uso    → public/homio-stay/             (as imagens e o modelo 3D)
 //   moldes/           → a página e o que liga os módulos, escritos à mão
 // Mudou a landing: rodar de novo. Mudou um texto: mudar também em textos.cjs.
-// A fonte é o index.html e o css/style.css, editados direto (não há mais partes).
+// A fonte é o index.html e as folhas de css/, editados direto (não há mais partes).
 //
 // Não editar site-novo/arquivos/ à mão: a próxima rodada desfaz. O instalador e
 // o LEIA-ME de site-novo/ são escritos à mão e este programa não mexe neles.
@@ -44,35 +44,32 @@ const REPOSITORIO = 'landing-aura-for-stay';
 
 // Um componente por bloco da página, achado no index.html por "#id" ou ".classe"
 const COMPONENTES = [
-  ['Topo', '#topo', 'O topo: o título, a frase que diz o que é a Homio Stay, os dois botões (os planos e\n * como funciona) e, ao lado, o mapa de reservas (no celular, embaixo).\n *\n * O mapa é enfeite (aria-hidden): os nomes e as datas dele são exemplos.'],
-  ['Plataforma', '#plataforma', 'A plataforma em quatro frentes: financeiro, comunicação automatizada, housekeeping e\n * manutenção, e revenue management. Cada uma com um número, um título, uma frase e\n * uma arte ao lado.\n *\n * Os desenhos são enfeite (aria-hidden) e os rótulos deles são exemplos.'],
-  ['Reservas', '#reservas', 'As reservas diretas, numa faixa escura: a conta da comissão, a extranet do\n * proprietário e o que vem junto (channel manager, prazo, site próprio, migração,\n * suporte e contrato).\n *\n * A conta parte de uma diária de R$ 1.000 com 15% de comissão, escrita no HTML: sem\n * JavaScript ela se lê inteira. Com ele, o controle muda a diária e as barras e os\n * valores seguem (interface/conta.js). Por isso o controle leva defaultValue.'],
-  ['Depoimento', '#depoimento', 'O problema e a solução, um par por vez: as cinco situações do improviso, cada uma ao\n * lado da ferramenta que a resolve, e depois o fecho e os três depoimentos.\n *\n * A fala de cada cliente está palavra por palavra, e eles dizem "Aura", o nome que o\n * produto tinha: não mudar o texto em português. A nota do fim explica o nome.'],
-  ['ParaQuem', '#para-quem', 'Para quem é: os três perfis de quem opera hospedagem e, em pílulas, os tipos de hospedagem.'],
-  ['Ferramentas', '#resultados', 'As ferramentas dos planos, uma ficha cada, num carrossel que passa de lado sozinho\n * (interface/vitrine.js). A etiqueta de baixo diz em qual plano a ferramenta entra.\n *\n * Com o mouse em cima ele para, e as duas setas passam uma ficha por vez. Sem JavaScript, ou\n * com "reduzir movimento", é uma fileira que rola de lado. Os desenhos são enfeite\n * (aria-hidden) e os rótulos deles são exemplos.'],
-  ['Planos', '#planos', 'Os três planos, com preço por mês e por ano, o que cada um inclui e o onboarding assistido.\n *\n * O botão de cada plano abre o checkout do Aura for Stay em outra aba: é onde a\n * contratação acontece hoje. Os preços são os publicados lá.'],
+  ['Topo', '#topo', 'O topo: o título, a frase que diz o que é a Homio Stay, os dois botões (os planos e\n * como funciona) e, embaixo, a maquete da pousada.\n *\n * A maquete é enfeite (aria-hidden). A imagem está no HTML; o modelo em 3D entra por cima\n * dela depois que a página carregou (interface/maquete.js).'],
+  ['Problema', '#problema', 'O problema: as cinco situações do improviso, cada uma ao lado da ferramenta que a\n * resolve, e o interruptor que apaga e acende a pousada (interface/interruptor.js). Sem\n * JavaScript ela fica acesa, com as soluções à vista.'],
+  ['Plataforma', '#plataforma', 'Um dia na hospedagem: a maquete fica parada na tela e cinco passos passam ao lado, do\n * channel manager ao fechamento do mês. O passo da vez muda a cena (interface/maquete.js).\n *\n * A maquete e os desenhos são enfeite (aria-hidden) e os rótulos deles são exemplos.'],
+  ['Reservas', '#reservas', 'As reservas diretas, numa faixa escura: a conta da comissão e o site próprio.\n *\n * A conta parte de uma diária de R$ 1.000 com 15% de comissão, escrita no HTML: sem\n * JavaScript ela se lê inteira. Com ele, o controle muda a diária e as barras e os\n * valores seguem (interface/conta.js). Por isso o controle leva defaultValue.'],
+  ['Proprietario', '#proprietario', 'A extranet do proprietário, na tela de um celular, e a fala de um investidor.\n *\n * A fala está palavra por palavra e diz "Aura", o nome que o produto tinha: não mudar o\n * texto em português. Os números da tela são exemplos.'],
+  ['Ferramentas', '#resultados', 'As doze ferramentas dos planos, num quadro de chaves de recepção: cada chave abre a ficha\n * dela, com o desenho, o que ela faz e em qual plano entra (interface/chaves.js).\n *\n * Sem JavaScript as doze fichas aparecem abertas, em cartões. Os desenhos são enfeite\n * (aria-hidden) e os rótulos deles são exemplos.'],
+  ['Depoimento', '#depoimento', 'Dois depoimentos de clientes.\n *\n * A fala de cada um está palavra por palavra, e eles dizem "Aura", o nome que o produto\n * tinha: não mudar o texto em português. A nota dos planos explica o nome.'],
+  ['ParaQuem', '#para-quem', 'Para quem é: os três perfis de quem opera hospedagem, com a maquete crescendo de uma\n * unidade a uma rede, e, em pílulas, os tipos de hospedagem.'],
+  ['Planos', '#planos', 'Os três planos, com preço por mês e por ano, o que cada um inclui, o que vem com qualquer\n * um deles e o onboarding assistido.\n *\n * O botão de cada plano abre o checkout do Aura for Stay em outra aba: é onde a\n * contratação acontece hoje. Os preços são os publicados lá.'],
   ['Duvidas', '#duvidas', 'As dúvidas, em <details> do navegador: abrem e fecham também sem JavaScript.'],
-  ['Agendar', '#agendar', 'O cartão final: o convite, o botão para a agenda do site, o caminho de volta aos\n * planos e a conversa pelo WhatsApp.'],
+  ['Agendar', '#agendar', 'O fim da página: o convite, o botão para a agenda do site, o caminho de volta aos planos,\n * a conversa pelo WhatsApp e a pousada à noite.'],
   ['VoltarAoTopo', '.topo', 'O botão de voltar ao topo. O anel em volta mostra quanto da página já foi lido.'],
 ];
 
 // Os arquivos de interface/ que vão para o site, na ordem em que ligam (a mesma
 // dos <script> do index.html e do moldes/index.js). O chegada.js é só da página avulsa
-const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'mapa', 'conta', 'celular', 'adaptacao', 'vitrine', 'descanso', 'duvidas', 'revelar'];
-
-// O que vai junto com um arquivo de assets/ sem ninguém pedir: a licença da letra
-const ACOMPANHA = {
-  'assets/fontes/cormorant-garamond-italico.woff2': ['assets/fontes/OFL-cormorant-garamond.txt'],
-};
+const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'mapa', 'conta', 'celular', 'adaptacao', 'chaves', 'interruptor', 'maquete', 'descanso', 'duvidas', 'revelar'];
 
 /* ── As folhas de estilo de onde o estilo.css sai ────────────────── */
 
 // Na ordem em que a página as carrega (os <link> do index.html): o tema, a folha
-// da página, a do sistema de interface e a arte do celular e do tablet
-const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css', 'celular/celular.css'];
+// da página, a das seções, a do sistema de interface e a arte do celular e do tablet
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'css/secoes.css', 'interface/interface.css', 'celular/celular.css'];
 
-// Só da página avulsa: a prévia do menu da Homio (no site, o menu é o dele)
-const FOLHAS_SO_DAQUI = ['cabecalho-homio/cabecalho.css'];
+// Só da página avulsa: a prévia do menu e do rodapé da Homio (no site, são os dele)
+const FOLHAS_SO_DAQUI = ['cabecalho-homio/cabecalho.css', 'cabecalho-homio/rodape.css'];
 
 // A página tem de pedir estas folhas, nesta ordem, e nenhuma outra daqui: uma
 // folha nova no index.html que não entrasse no pacote sumiria no site sem aviso
@@ -102,7 +99,6 @@ function arquivosPublicos() {
     if (donos.has(nome)) throw new Error(`${quem}: ${daqui} e ${donos.get(nome)} têm o mesmo nome e iriam para o mesmo lugar no site. Mudar o nome de um.`);
     donos.set(nome, daqui);
     enderecos.set(daqui, `${PUBLICO}/${nome}`);
-    (ACOMPANHA[daqui] || []).forEach((junto) => publico(junto, daqui));
     return enderecos.get(daqui);
   };
   return { enderecos, publico };
@@ -255,7 +251,7 @@ function montar() {
   pacote.set(`pages/${PAGINA}.tsx`, moldeDaPagina);
   for (const [daqui, la] of enderecos) pacote.set(`public${la}`, fs.readFileSync(path.join(RAIZ, daqui)));
 
-  // O que o molde da página pede de public/ (a letra do grifo, adiantada) tem de estar no pacote
+  // O que o molde da página pede de public/ (um arquivo adiantado) tem de estar no pacote
   for (const [pedido] of moldeDaPagina.matchAll(new RegExp(`(?<=["'])${PUBLICO}/[\\w.-]+(?=["'])`, 'g'))) {
     if (!pacote.has(`public${pedido}`)) throw new Error(`moldes/${PAGINA}.tsx pede ${pedido}, que a página não usa mais.`);
   }

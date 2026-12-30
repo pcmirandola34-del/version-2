@@ -7,7 +7,7 @@
 //   node scripts/celular/regras.cjs ".frente"            as regras cujo seletor contém ".frente"
 //   node scripts/celular/regras.cjs "\.plano(__|\b)"     o argumento é uma expressão regular
 //   node scripts/celular/regras.cjs ".dif" --folha css/style.css
-//                                                        só uma folha (o padrão são as quatro da página)
+//                                                        só uma folha (o padrão são todas as da página)
 //   node scripts/celular/regras.cjs ".mapa" --curto      corta cada regra em 160 letras
 //
 // Sai no terminal: a folha, a linha, a condição de tela e a regra.
@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
-const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css', 'celular/celular.css'];
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'css/secoes.css', 'cabecalho-homio/rodape.css', 'interface/interface.css', 'celular/celular.css'];
 
 const args = process.argv.slice(2);
 const curto = args.includes('--curto');

@@ -28,7 +28,7 @@ const valor = (nome, padrao) => {
 };
 const largura = Number(valor('largura', 390));
 const arquivo = valor('arquivo', 'index.html');
-const TODAS = ['topo', 'plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
+const TODAS = ['topo', 'problema', 'plataforma', 'reservas', 'proprietario', 'resultados', 'depoimento', 'para-quem', 'planos', 'duvidas', 'agendar'];
 const paradas = String(valor('paradas', TODAS.join(','))).split(',');
 
 (async () => {

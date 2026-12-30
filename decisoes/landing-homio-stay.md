@@ -1,5 +1,9 @@
 # A landing da Homio Stay (23/12/2026)
 
+> **Versão 2 (29/12/2026).** A ordem das seções e a letra de apoio descritas aqui são as da versão 1. As da versão
+> 2: [estrutura](estrutura-da-versao-2.md) e [marca](marca-so-da-homio.md). O que diz
+> respeito ao conteúdo e aos nomes continua valendo.
+
 ## O que é
 
 O Aura for Stay (auraforstay.com.br), sistema de gestão para pousadas e aluguel por

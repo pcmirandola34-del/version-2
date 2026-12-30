@@ -275,7 +275,7 @@ const casos = {
     await midia();
   }],
 
-  letra: ['Letras da página (Montserrat e o grifo dos títulos): carregam nos pesos que a página usa?', async () => {
+  letra: ['Letras da página (só a Montserrat): carregam nos pesos que a página usa?', async () => {
     await cdp.send('Network.clearBrowserCache');
     await novo(1440, 900, false);
     resultado('1440 px', await js('__casos.letra()'));
@@ -365,11 +365,12 @@ const casos = {
         return {
           classes: document.documentElement.className,
           escondidos: q('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length,
-          apagados: q('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa')
+          apagados: q('.hero .titulo__linha, .hero__sub, .hero__acoes, .palco--topo .palco__foto')
             .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
           conta: [lido('.conta__diaria'), lido('.conta__voce'), lido('.conta__ota'), lido('.conta__direta')].join(' / '),
           controle: aVista(document.querySelector('#conta-diaria')),
-          setas: q('.seta').filter(aVista).length,
+          fechadas: q('.ficha__aberta').filter((f) => !aVista(f)).length,
+          interruptor: aVista(document.querySelector('.interruptor__botao')),
           abertas: q('.pergunta[open]').length,
           atalhos: q('.hero__acoes a').filter((x) => aVista(x) && document.querySelector(x.getAttribute('href'))).length,
           botaoMenu: aVista(document.querySelector('.cabecalho__abrir')),
@@ -391,14 +392,15 @@ const casos = {
       if (e.apagados) partes.push(`${e.apagados} partes do topo apagadas`);
       if (e.conta !== 'R$ 1.000 / R$ 850 / R$ 150 / R$ 1.000') partes.push(`a conta não mostra a diária padrão (${e.conta})`);
       if (e.controle) partes.push('o controle da conta aparece, e sem JavaScript não muda nada');
-      if (e.setas) partes.push(`${e.setas} setas do carrossel à vista, e sem JavaScript não passam nada`);
+      if (e.fechadas) partes.push(`${e.fechadas} fichas de ferramenta fechadas, e sem JavaScript ninguém as abre`);
+      if (e.interruptor) partes.push('o interruptor do problema aparece, e sem JavaScript não muda nada');
       if (e.abertas !== 1) partes.push(`${e.abertas} dúvidas abertas ao chegar (o certo é uma)`);
       if (!abriu) partes.push('a dúvida não abre com o clique');
       if (e.paraOLado > 1) partes.push(`rola ${e.paraOLado} px para o lado`);
       if (e.atalhos !== 2) partes.push(`${e.atalhos} botões do topo levando a uma seção (o certo são dois)`);
       if (e.botaoMenu) partes.push('o botão do menu aparece mas não abre nada');
       resultado(`${l} px`, { defeito: partes.length,
-        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : 'tudo à vista, com os números no valor final e a conta em R$ 1.000 / R$ 850 / R$ 150, sem o controle; os dois botões do topo levam a uma seção; sem botão de menu nem setas que não fariam nada; a dúvida abre com o clique'}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
+        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : 'tudo à vista, com os números no valor final e a conta em R$ 1.000 / R$ 850 / R$ 150, sem o controle; os dois botões do topo levam a uma seção; as doze fichas abertas; sem botão de menu nem interruptor, que não fariam nada; a dúvida abre com o clique'}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
     }
     await page.setJavaScriptEnabled(true);
   }],

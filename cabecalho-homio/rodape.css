@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════════
+   PRÉVIA: rodapé do site da Homio
+   Réplica do rodapé de www.homio.com.br, medida no site em 29/12/2026, para ver a
+   landing como ela fica dentro dele. NÃO É DA LANDING: no site aparece o de verdade, e o
+   pacote (site-novo/) não leva este arquivo. As letras têm os tamanhos de lá.
+   ═══════════════════════════════════════════════════════ */
+.rodape {
+  --rod-fundo: #111111;
+  --rod-letra: #9ca3af;
+  --rod-clara: #d1d5db;
+  --rod-fio: rgba(255, 255, 255, 0.06);
+  position: relative;
+  z-index: 1;
+  background: var(--rod-fundo);
+  color: var(--rod-letra);
+  line-height: 1.5;
+}
+.rodape__miolo { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.rodape p,
+.rodape h2 { margin: 0; color: inherit; }
+.rodape ul { list-style: none; margin: 0; padding: 0; }
+.rodape a { transition: color 0.2s ease; }
+.rodape a:focus-visible { outline: 2px solid #a552fb; outline-offset: 3px; border-radius: 6px; }
+
+.rodape__faixa { display: flex; align-items: center; gap: 28px; padding: 38px 0; border-bottom: 1px solid var(--rod-fio); }
+.rodape__logo { display: inline-flex; align-items: center; min-height: 44px; }
+.rodape__logo img { width: auto; height: 36px; }
+.rodape__faixa p { padding-left: 28px; border-left: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.25px; line-height: 28px; }
+.rodape a.rodape__comecar { display: inline-flex; align-items: center; gap: 9px; min-height: 47px; margin-left: auto; padding: 0 28px; border-radius: 10px; background: #ffffff; font-size: 13px; font-weight: 700; color: #000000; }
+.rodape svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rodape .rodape__comecar svg { width: 15px; height: 15px; stroke-width: 2.2; }
+
+.rodape__colunas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; padding: 70px 0; border-bottom: 1px solid var(--rod-fio); }
+.rodape__coluna h2 { margin-bottom: 18px; font-size: 10px; font-weight: 700; letter-spacing: 2px; line-height: 1.5; text-transform: uppercase; }
+.rodape__coluna a { display: inline-block; padding: 7.5px 0; font-size: 13px; }
+.rodape__coluna a:has(svg) { display: inline-flex; align-items: center; gap: 7px; }
+.rodape__coluna a svg { opacity: 0.5; }
+.rodape .rodape__forte { font-weight: 600; color: var(--rod-clara); }
+
+.rodape__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; padding: 30px 0; border-bottom: 1px solid var(--rod-fio); }
+.rodape__legal ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.rodape__legal a { display: inline-block; padding: 10px 0; font-size: 11px; font-weight: 500; }
+.rodape__lado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.rodape__redes { display: flex; gap: 4px; margin-left: -7px; }
+.rodape__legal .rodape__redes a { display: grid; place-items: center; min-width: 30px; min-height: 30px; padding: 7px; border-radius: 10px; }
+.rodape__redes svg { width: 16px; height: 16px; }
+.rodape__selos { display: flex; flex-wrap: wrap; gap: 14px; }
+.rodape .rodape__escudo { stroke: #10b981; }
+.rodape .rodape__cadeado { stroke: #3b82f6; }
+.rodape__selos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px; padding: 8px 14px; border: 1px solid var(--rod-fio); border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 1px; line-height: 1.5; text-transform: uppercase; }
+
+.rodape__fim { padding: 40px 84px 40px 0; font-size: 11px; }
+.rodape__fim p { font-size: 11px; font-weight: 500; }
+.rodape__fim p:first-child { letter-spacing: 2.75px; text-transform: uppercase; }
+.rodape__fim p + p { margin-top: 8px; }
+
+@media (hover: hover) {
+  .rodape__coluna a:hover,
+  .rodape__legal a:hover { color: #ffffff; }
+}
+@media (max-width: 960px) {
+  .rodape__colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; padding: 56px 0; }
+}
+@media (max-width: 640px) {
+  .rodape__faixa { flex-direction: column; gap: 22px; text-align: center; }
+  .rodape__faixa p { padding: 0; border: 0; }
+  .rodape a.rodape__comecar { margin: 0; }
+  .rodape__coluna a { padding: 12px 0; }
+  .rodape__coluna h2 { margin-bottom: 8px; }
+  .rodape__legal a { padding: 14px 0; }
+  .rodape__legal .rodape__redes a { min-width: 44px; min-height: 44px; }
+  .rodape__legal,
+  .rodape__lado { justify-content: center; }
+  .rodape__fim { padding: 32px 0 96px; text-align: center; }
+}
+@media print {
+  .rodape { background: none; }
+  .rodape__faixa,
+  .rodape__colunas,
+  .rodape__legal { display: none; }
+  .rodape__fim { padding: 16px 0; }
+}

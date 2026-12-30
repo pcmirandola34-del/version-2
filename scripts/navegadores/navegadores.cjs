@@ -3,8 +3,9 @@
 // Faz por automação o que se faria à mão nas ferramentas de desenvolvedor: abre a
 // página em cada navegador, escolhe o modelo do celular (ou o computador), liga o
 // marcador de quadros e usa a página do começo ao fim. Em cada navegador e em cada
-// aparelho segue o mesmo roteiro (roteiro.cjs): a entrada do topo, as nove seções,
-// a rolagem, o calendário, a conta da comissão, as dúvidas, o carrossel, o menu, o
+// aparelho segue o mesmo roteiro (roteiro.cjs): a entrada do topo, as onze seções,
+// a rolagem, o calendário, a conta da comissão, as dúvidas, o interruptor do problema, os
+// passos de "Um dia", o quadro de chaves, o menu, o
 // voltar ao topo e o botão de idioma. Conta os quadros por segundo em cada momento
 // e confere se cada movimento chegou aonde devia. Não conserta nada: mede,
 // fotografa e diz o que achou.

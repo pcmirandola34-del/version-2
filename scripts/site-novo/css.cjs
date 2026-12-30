@@ -7,7 +7,7 @@
 //   - a entrada do topo não espera a classe "pronto" (a letra já está carregada);
 //   - rem vira px: no site o rem vale 14 px, e aqui, 16;
 //   - os quadros-chave ganham "hst-" no nome, para não trocar com os do site;
-//   - os arquivos de assets/ (a letra do grifo, as imagens) passam a ser pedidos
+//   - os arquivos de assets/ (as imagens) passam a ser pedidos
 //     em /homio-stay/, onde o pacote os deixa;
 //   - o texto sai compacto (sem comentários, uma regra por linha), porque vai
 //     inteiro dentro do HTML. Os comentários estão nas folhas daqui.
@@ -44,7 +44,6 @@ ${CAIXA} .fundo-trilho { position: absolute; inset: 0; pointer-events: none; }
 ${CAIXA} .fundo-brilho { position: sticky; inset: 0 auto auto; height: 100vh; }
 /* O site desenha o contorno do foco com !important */
 ${CAIXA} [tabindex="-1"]:focus { outline: none !important; }
-${CAIXA} .fichas-janela:focus-visible { outline-offset: -2px !important; }
 /* O controle da diária mostra o foco no botão dele (::-webkit-slider-thumb). Sem
    isto, a regra do site desenha outro contorno, em volta do controle inteiro */
 ${CAIXA} .conta__faixa:focus-visible { outline: none !important; }

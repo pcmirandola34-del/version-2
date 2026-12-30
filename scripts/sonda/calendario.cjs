@@ -1,6 +1,6 @@
-// Homio Stay: o calendário do topo, com o mouse de verdade
+// Homio Stay: o calendário de reservas (o primeiro passo de "Um dia"), com o mouse de verdade
 //
-// Confere o pisca por canal do mapa de reservas: sozinho, os três canais se
+// Confere o pisca por canal do calendário: sozinho, os três canais se
 // revezam (um aceso por vez, com as reservas dele); com o mouse numa reserva,
 // só ela e o canal dela acendem e o revezamento sai de cena; ao sair, o revezamento volta. Fotografa cada momento em .tmp/calendario/.
 //
@@ -30,11 +30,14 @@ fs.mkdirSync(SAIDA, { recursive: true });
     pagina.on('pageerror', (e) => erros.push(e.message));
     await pagina.goto(site.url);
     await pagina.mouse.move(5, 790);
-    await esperar(3200);
+    await esperar(1200);
+    await pagina.evaluate(() => document.querySelector('.mapa').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await esperar(3600); // as reservas assentam uma a uma, e o revezamento começa
 
     const foto = async (nome) => {
-      // Sem captureBeyondViewport a janela não muda de tamanho, e o painel não sai da inclinação
-      await pagina.screenshot({ path: path.join(SAIDA, `${nome}.png`), captureBeyondViewport: false, clip: { x: 700, y: 120, width: 640, height: 520 } });
+      const c = await (await pagina.$('.mapa')).boundingBox();
+      const y = await pagina.evaluate(() => window.scrollY);
+      await pagina.screenshot({ path: path.join(SAIDA, `${nome}.png`), captureBeyondViewport: false, clip: { x: c.x - 12, y: c.y + y - 12, width: c.width + 24, height: c.height + 24 } });
     };
     const estado = () => pagina.evaluate(() => {
       const mapa = document.querySelector('.mapa');
@@ -81,30 +84,16 @@ fs.mkdirSync(SAIDA, { recursive: true });
     await foto('mouse-carla');
     conferir(outra.acesas.join() === 'Carla' && outra.canal.join() === 'Airbnb', `mouse na Carla: acesa "${outra.acesas}", canal "${outra.canal}"`);
 
-    // A inclinação: com o mouse nos cantos do topo o painel vira, sem alargar a página
-    for (const [nome, x, y] of [['esquerda', 60, 110], ['direita', 1330, 600]]) {
-      await pagina.mouse.move(x, y, { steps: 6 });
-      await esperar(1300);
-      const t = await pagina.evaluate(() => ({
-        sim: document.querySelector('.mapa').classList.contains('mapa--inclina'),
-        graus: parseFloat((/rotateY\(([-\d.]+)/.exec(document.querySelector('.mapa__inclina').style.transform) || [])[1]),
-        sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      }));
-      await foto(`inclina-${nome}`);
-      conferir(t.sim && Math.abs(t.graus) > 9 && t.sobra <= 0, `mouse à ${nome}: inclina (${t.graus} graus), sem alargar a página`);
-    }
-
     // Fora: tudo apaga e o revezamento volta
     await pagina.mouse.move(40, 790, { steps: 8 });
-    await esperar(2500); // a mola assenta
+    await esperar(900);
     let voltou = false;
     for (let i = 0; i < 34 && !voltou; i++) {
       await esperar(150);
       voltou = (await estado()).sozinho.some((v) => v > 0.6);
     }
     const fora = await estado();
-    const deFrente = await pagina.evaluate(() => !document.querySelector('.mapa--inclina'));
-    conferir(!fora.acesas.length && !fora.canal.length && voltou && deFrente, 'mouse fora: nada aceso à mão, o revezamento voltou e o painel está de frente');
+    conferir(!fora.acesas.length && !fora.canal.length && voltou, 'mouse fora: nada aceso à mão, e o revezamento voltou');
     conferir(!erros.length, `erros de JavaScript: ${erros.join('; ') || 'nenhum'}`);
   } finally {
     await navegador.close();

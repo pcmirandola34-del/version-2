@@ -21,7 +21,12 @@
   /* ── A barra ── */
 
   const pintar = () => cabecalho.classList.toggle('rolou', window.scrollY > 20);
-  window.addEventListener('scroll', pintar, { passive: true });
+  // Uma vez por quadro, junto com o resto: ler a rolagem dentro do evento obrigaria o
+  // navegador a refazer a conta da página duas vezes
+  let pedido = 0;
+  window.addEventListener('scroll', () => {
+    if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; pintar(); });
+  }, { passive: true });
   window.addEventListener('pageshow', pintar);
   pintar();
 

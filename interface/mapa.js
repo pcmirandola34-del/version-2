@@ -1,8 +1,8 @@
 // Homio Stay, sistema de interface: mapa
 //
-// O calendário de reservas do topo. O desenho e o movimento são só CSS (.mapa em
-// css/style.css): o painel entrando, as reservas assentando uma a uma, o ponto
-// verde e a passagem de uma cor à outra. Daqui saem as classes do pisca:
+// O calendário de reservas, no passo do channel manager. O desenho e o movimento são só
+// CSS (.mapa em css/style.css): as reservas assentando uma a uma, o ponto verde e a
+// passagem de uma cor à outra. Daqui saem as classes do pisca:
 //   mapa--vez-direto, --vez-ota1, --vez-ota2   sozinho, um canal por vez
 //   mapa__reserva--acesa e mapa__canal--aceso  a reserva apontada e o canal dela
 //   mapa--pulso                                o vaivém da apontada
@@ -11,12 +11,6 @@
 // dele (--de e --ate, em % da legenda) e a cor (--marca).
 // Um relógio só, que troca classe de vez em quando: um canal se apaga enquanto o
 // seguinte acende, e a passagem é do CSS. Fora da tela ele não acende nada.
-//
-// E a inclinação: de frente em repouso, o painel vira alguns graus atrás do
-// ponteiro, em qualquer ponto do topo, com mola (interface/fisica.js), e ao sair
-// volta ao lugar com um balanço curto. Só com mouse, e nunca com "reduzir
-// movimento". A classe mapa--inclina liga o 3D e a letra desenhada no dobro do
-// tamanho, que é o que a deixa nítida; em repouso ela sai, e não há 3D nenhum.
 
 (() => {
   'use strict';
@@ -31,7 +25,6 @@
     let passo = 0;
     let naMao = false;
     const legenda = H.achar('.mapa__legenda');
-    // Em %, e não em px: o painel é montado no dobro do tamanho, e a conta não muda
     const marcar = (nome) => {
       const item = nome && legenda && H.achar(`.mapa__canal--${nome}`);
       mapa.classList.toggle('mapa--marca', !!item);
@@ -59,7 +52,7 @@
       }
       passo = (passo + 1) % 6;
     };
-    H.depois(bater, 3000); // a entrada do topo termina
+    H.depois(bater, 3000);
 
     let acesa = null;
     let canal = null;
@@ -89,8 +82,6 @@
       acender(e.target.closest('.mapa__reserva'));
     };
     H.escutar(grade, 'pointerover', apontar);
-    // Também no movimento: o painel inclina, e a reserva desliza sob o ponteiro
-    H.escutar(grade, 'pointermove', apontar);
     H.escutar(grade, 'pointerleave', largar);
     H.aoSair(() => {
       largar();
@@ -98,59 +89,4 @@
       marcar('');
     });
   }
-
-  const hero = H.achar('.hero');
-  const painel = H.achar('.mapa__inclina');
-  if (!hero || !painel || !mapa || !H.mola || !H.midia.comMouse.matches) return;
-
-  // As duas molas escrevem uma vez só por quadro: o giro do painel e, com ele, o
-  // quanto a etiqueta vem para a frente. O 25% e o scale(0.5) são a conta do
-  // desenho em dobro (ver .mapa--inclina no CSS)
-  const etiqueta = H.achar('.mapa__etiqueta');
-  const molas = {};
-  let pedido = 0;
-  const escrever = () => {
-    pedido = 0;
-    const x = molas.x.valor;
-    const y = molas.y.valor;
-    const longe = Math.hypot(x, y);
-    mapa.classList.toggle('mapa--inclina', longe > 0);
-    painel.style.transform = longe > 0
-      ? `translate(25%, 25%) rotateX(${(y * -16).toFixed(2)}deg) rotateY(${(x * 26).toFixed(2)}deg) translate(-25%, -25%) scale(0.5)`
-      : '';
-    if (etiqueta) etiqueta.style.transform = longe > 0 ? `translateZ(${(Math.min(1, longe * 3) * 22).toFixed(1)}px)` : '';
-  };
-  const mola = () => H.mola({
-    rigidez: 90,
-    amortecimento: 16, // um pouco menos que o crítico (19): passa de leve do ponto e assenta
-    precisao: 0.0005,
-    aoMudar: () => { if (!pedido) { pedido = 1; queueMicrotask(escrever); } },
-  });
-  molas.x = mola();
-  molas.y = mola();
-
-  // A medida do topo é lida uma vez por passagem do ponteiro, e não a cada
-  // movimento: ler a cada evento obrigaria o navegador a refazer o layout no
-  // meio do quadro em que a mola acabou de escrever
-  let caixa = null;
-  H.escutar(hero, 'pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || H.midia.reduzir.matches) return;
-    if (!caixa) caixa = hero.getBoundingClientRect();
-    molas.x.ir(H.limitar((e.clientX - caixa.left) / caixa.width - 0.5, -0.5, 0.5));
-    molas.y.ir(H.limitar((e.clientY - caixa.top) / caixa.height - 0.5, -0.5, 0.5));
-  });
-  H.escutar(hero, 'pointerleave', () => {
-    caixa = null;
-    molas.x.ir(0);
-    molas.y.ir(0);
-  });
-  // Rolar ou redimensionar muda o lugar do topo na janela: a medida guardada perde a validade
-  H.escutar(window, 'scroll', () => { caixa = null; }, { passive: true });
-  H.escutar(window, 'resize', () => { caixa = null; }, { passive: true });
-
-  H.aoSair(() => {
-    mapa.classList.remove('mapa--inclina');
-    painel.style.transform = '';
-    if (etiqueta) etiqueta.style.transform = '';
-  });
 })();

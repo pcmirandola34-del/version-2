@@ -1,0 +1,10 @@
+{
+  "name": "homio-stay-tresd",
+  "private": true,
+  "description": "A maquete 3D da página: o modelo (three.js, licença MIT) e o esbuild, que junta tudo em assets/tresd/maquete.js. Instalar na primeira vez, a partir da raiz do projeto: npm ci --prefix scripts/tresd",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

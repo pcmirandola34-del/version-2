@@ -2,7 +2,8 @@
 
 Antes de mexer, leia o [ENTREGA.md](ENTREGA.md) (mapa, regras, como testar e
 armadilhas) e o [TAREFAS.md](TAREFAS.md) (o que falta). As decisões com contexto
-estão em `decisoes/`.
+estão em `decisoes/`. Esta é a versão 2 da página: a versão 1, no repositório
+`landing-aura-for-stay`, não se mexe daqui.
 
 - **Nada vai para o site da Homio sem liberação.** Não criar ramo, não abrir
   pull request e não enviar nada ao repositório `Homio-CRM/sitenovo` enquanto o
@@ -16,6 +17,10 @@ estão em `decisoes/`.
   depoimento só entram se o site do Aura publica. Nada inventado. Os três
   depoimentos ficam palavra por palavra
   ([decisoes/dados-do-aura.md](decisoes/dados-do-aura.md)).
+- **A marca é sempre a da Homio.** Só a Montserrat, só as cores da Homio, nenhuma
+  letra nem tom do Aura ([decisoes/marca-so-da-homio.md](decisoes/marca-so-da-homio.md)).
+  A estrutura não repete a da Homio Stones
+  ([decisoes/estrutura-da-versao-2.md](decisoes/estrutura-da-versao-2.md)).
 - **Português** em textos, comentários e documentos, e na conversa com o usuário,
   inclusive nas mensagens curtas entre um passo e outro. Na página e nos
   documentos: sem travessão (vírgula, dois-pontos ou ponto no lugar), sem
@@ -51,6 +56,11 @@ estão em `decisoes/`.
   e rodar `node scripts/desenhos/desenhos.cjs`, que grava no `index.html`. O SVG
   de lá não se edita à mão. Rótulo novo é exemplo, vai nos dois idiomas e entra
   na lista de aprovação (ENTREGA.md, seção 7).
+- **Maquete 3D:** o modelo mora em `scripts/tresd/`. Mudou: `node scripts/tresd/gerar.cjs`
+  (o arquivo 3D, teto de 200 KB compactados) e `node scripts/tresd/imagens.cjs` (as fotos
+  dela), os dois, e `node scripts/tresd/provar.cjs` com o computador livre. O
+  `assets/tresd/` não se edita à mão. Usar com moderação: ao vivo só no topo, em "Um
+  dia" e na chamada final ([decisoes/maquete-em-3d.md](decisoes/maquete-em-3d.md)).
 - **Conferir antes de entregar.** As ferramentas rodam em Node, com o Chrome:
   - mudou a página: `node scripts/idioma/ingles.cjs`, que refaz a página em
     inglês, `node scripts/conferir/conferir.cjs`, e depois
@@ -77,14 +87,13 @@ estão em `decisoes/`.
 
 ## Deste computador
 
-- **O Node não está instalado** (TAREFAS 1.11). Em 23/12/2026 as ferramentas
-  rodaram com um Node portátil numa pasta temporária, que pode não existir mais.
-  Sem Node, nenhuma ferramenta roda: avisar o usuário em vez de dar a
-  conferência por feita. O Chrome e o Firefox existem.
-- **A pasta fica dentro do OneDrive** (na Área de Trabalho). Gravação que falha
-  com `EBUSY` ou `EPERM`: esperar dois segundos e repetir. O que for volumoso e
-  descartável (perfil do Chrome, cópia do site para teste) vai para a pasta
-  temporária do sistema, e não para o projeto.
+- **O Node está instalado** desde 29/12/2026 (versão 26, em
+  `C:\Program Files\nodejs`). Terminal que não acha o comando: pôr essa pasta no
+  `PATH`, ou abrir outro. O Chrome e o Firefox existem.
+- **O processador tem dois núcleos.** Medida de tempo com outro programa pesado aberto
+  não vale.
+- **O que for volumoso e descartável** (perfil do Chrome, cópia do site para teste)
+  vai para a pasta temporária do sistema, e não para o projeto.
 - **Trocar texto em arquivo** com a ferramenta de edição ou com um script de
   Node, e não com `sed -i`, que regrava o arquivo inteiro.
 - **Rodada longa** vai em segundo plano pelo Bash.

@@ -4,7 +4,7 @@
 // Cada desenho é um <svg> de 360 por 216 unidades: um pedaço da tela do sistema,
 // em miniatura. As peças devolvem pedaços de SVG em texto, só com atributos que o
 // conversor do pacote do site aceita (scripts/site-novo/html.cjs): posição e
-// forma nos atributos, cor e letra nas classes "d-..." (css/50-vitrine.css, "Os
+// forma nos atributos, cor e letra nas classes "d-..." (css/style.css, "Os
 // desenhos das ferramentas"), e de atributo com hífen só o clip-path. Não há
 // imagem: tudo é forma e letra.
 //
@@ -83,18 +83,18 @@ const ICONES = {
 
 // As cores de cada tom de etiqueta: fundo, letra e ponto
 const TONS = {
-  neutro: ['d-nevoa', 'suave', 'd-linho'],
+  neutro: ['d-fundo', 'suave', 'd-linha'],
   cor: ['d-suave', 'cor', 'd-cor'],
   cheio: ['d-cor', 'claro', 'd-branca'],
-  verde: ['d-salvia-suave', 'verde', 'd-floresta'],
-  floresta: ['d-floresta', 'claro', 'd-branca'],
-  ouro: ['d-dourado-suave', 'ouro', 'd-dourado'],
-  folha: ['d-folha', '', 'd-floresta'],
-  carvao: ['d-carvao', 'claro', 'd-salvia'],
+  azul: ['d-azul-suave', 'azul', 'd-azul'],
+  azulCheio: ['d-azul', 'claro', 'd-branca'],
+  lilas: ['d-lilas-suave', 'lilas', 'd-lilas'],
+  folha: ['d-folha', '', 'd-azul'],
+  carvao: ['d-tinta', 'claro', 'd-azul-claro'],
 };
 
 // A cor dos ícones cheios, pelo nome da cor da letra
-const CHEIOS = { cor: 'd-cor', claro: 'd-branca', suave: 'd-linho', verde: 'd-floresta' };
+const CHEIOS = { cor: 'd-cor', claro: 'd-branca', suave: 'd-linha', azul: 'd-azul' };
 
 class Cena {
   constructor(indice) {
@@ -119,7 +119,7 @@ class Cena {
 
   /**
    * Texto com a linha de base em y.
-   * o: tam, peso (600 ou 800), cor (suave, cor, verde, ouro, claro), ancora (meio, fim),
+   * o: tam, peso (600 ou 800), cor (suave, cor, azul, lilas, claro), ancora (meio, fim),
    * max (a largura do lugar: para o desenho se o rótulo não couber, em qualquer idioma).
    */
   t(x, y, rotulo, o = {}) {
@@ -155,7 +155,7 @@ class Cena {
   /** Barra que faz de texto, onde o texto não importa. */
   barra(x, y, w, o = {}) {
     const h = o.h || 6;
-    return el('rect', { class: o.classe || 'd-linho', x, y, width: w, height: h, rx: h / 2 });
+    return el('rect', { class: o.classe || 'd-linha', x, y, width: w, height: h, rx: h / 2 });
   }
 
   /** Risco fino: a divisória entre duas linhas de uma lista. */
@@ -169,7 +169,7 @@ class Cena {
     return o.semSombra ? forma : el('g', { class: o.alta ? 'd-sombra d-sombra--alta' : 'd-sombra' }, forma);
   }
 
-  /** Fio que se traça quando a ficha aparece. o: tom (neutro, verde), k (a vez na entrada), fino, grosso. */
+  /** Fio que se traça quando a ficha aparece. o: tom (neutro, azul), k (a vez na entrada), fino, grosso. */
   fio(d, o = {}) {
     return el('path', { class: classes('d-fio d-traca', o.tom && `d-fio--${o.tom}`, o.fino && 'd-fio--fino', o.grosso && 'd-fio--grosso'), style: `--k: ${n(o.k || 0)}`, pathLength: 1, d });
   }
@@ -179,14 +179,14 @@ class Cena {
     return el('g', { class: 'd-entra', style: `--k: ${n(k)}` }, filhos);
   }
 
-  /** Ícone da lista ICONES, com o canto em x, y. o: tam (16), cor (cor, claro, suave, verde), grosso. */
+  /** Ícone da lista ICONES, com o canto em x, y. o: tam (16), cor (cor, claro, suave, azul), grosso. */
   icone(nome, x, y, o = {}) {
     const ic = ICONES[nome];
     if (!ic) throw new Error(`Ícone desconhecido: ${nome}`);
     const tam = o.tam || 16;
     const escala = tam / 16;
     const cls = ic.cheio
-      ? CHEIOS[o.cor] || 'd-carvao'
+      ? CHEIOS[o.cor] || 'd-tinta'
       : classes('d-ic', o.cor && `d-ic--${o.cor}`, o.grosso && 'd-ic--grosso');
     return el('path', { class: cls, transform: escala === 1 ? `translate(${n(x)} ${n(y)})` : `translate(${n(x)} ${n(y)}) scale(${n(escala)})`, d: ic.d });
   }
@@ -200,26 +200,26 @@ class Cena {
   /** Quadradinho arredondado com um ícone no meio: o que abre cada linha de uma lista. o: fundo, cor, tam, rx. */
   azulejo(x, y, lado, icone, o = {}) {
     return [
-      el('rect', { class: o.fundo || 'd-nevoa', x, y, width: lado, height: lado, rx: o.rx ?? Math.round(lado * 0.28) }),
-      this.iconeNoMeio(icone, x + lado / 2, y + lado / 2, { tam: o.tam || Math.round(lado * 0.52), cor: o.cor ?? 'verde' }),
+      el('rect', { class: o.fundo || 'd-fundo', x, y, width: lado, height: lado, rx: o.rx ?? Math.round(lado * 0.28) }),
+      this.iconeNoMeio(icone, x + lado / 2, y + lado / 2, { tam: o.tam || Math.round(lado * 0.52), cor: o.cor ?? 'azul' }),
     ];
   }
 
   /** Círculo com o visto dentro. */
-  visto(cx, cy, r, classe = 'd-floresta') {
+  visto(cx, cy, r, classe = 'd-azul') {
     return [
       el('circle', { class: classe, cx, cy, r }),
       el('path', { class: 'd-branco', d: `M${n(cx - 0.42 * r)} ${n(cy + 0.04 * r)}l${n(0.32 * r)} ${n(0.34 * r)} ${n(0.56 * r)}${n(-0.66 * r)}` }),
     ];
   }
 
-  /** Pessoa: um círculo com as iniciais, ou com a cabeça e os ombros. o: tom (verde, cor, neutro, floresta), iniciais. */
+  /** Pessoa: um círculo com as iniciais, ou com a cabeça e os ombros. o: tom (azul, cor, neutro, azulCheio), iniciais. */
   avatar(cx, cy, r, o = {}) {
-    const tom = o.tom || 'verde';
-    const fundo = { verde: 'd-salvia-suave', cor: 'd-cor', neutro: 'd-nevoa', floresta: 'd-floresta' }[tom];
-    const figura = { verde: 'd-floresta', cor: 'd-branca', neutro: 'd-linho', floresta: 'd-branca' }[tom];
+    const tom = o.tom || 'azul';
+    const fundo = { azul: 'd-azul-suave', cor: 'd-cor', neutro: 'd-fundo', azulCheio: 'd-azul' }[tom];
+    const figura = { azul: 'd-azul', cor: 'd-branca', neutro: 'd-linha', azulCheio: 'd-branca' }[tom];
     const dentro = o.iniciais
-      ? this.t(cx, cy + (r >= 15 ? 13 : 12) * 0.355, o.iniciais, { tam: r >= 15 ? 13 : 12, peso: 800, ancora: 'meio', cor: { verde: 'verde', cor: 'claro', neutro: 'suave', floresta: 'claro' }[tom] })
+      ? this.t(cx, cy + (r >= 15 ? 13 : 12) * 0.355, o.iniciais, { tam: r >= 15 ? 13 : 12, peso: 800, ancora: 'meio', cor: { azul: 'azul', cor: 'claro', neutro: 'suave', azulCheio: 'claro' }[tom] })
       : [
         el('circle', { class: figura, cx, cy: cy - r * 0.2, r: r * 0.33 }),
         el('path', { class: figura, d: `M${n(cx - r * 0.58)} ${n(cy + r * 0.74)}a${n(r * 0.58)} ${n(r * 0.5)} 0 0 1 ${n(r * 1.16)} 0z` }),
@@ -258,13 +258,13 @@ class Cena {
     return this.medidaDaEtiqueta(rotulo, o).w;
   }
 
-  /** Botão: retângulo arredondado com o rótulo no meio. o: tom (cheio, floresta, contorno), tam, rx. */
+  /** Botão: retângulo arredondado com o rótulo no meio. o: tom (cheio, azulCheio, contorno), tam, rx. */
   botao(x, y, w, h, rotulo, o = {}) {
     const tom = o.tom || 'cheio';
     const tam = o.tam || 13;
     this.cabe(rotulo, w - 12, tam, 700);
     return [
-      el('rect', { class: { cheio: 'd-cor', floresta: 'd-floresta', contorno: 'd-campo' }[tom], x, y, width: w, height: h, rx: o.rx ?? 8 }),
+      el('rect', { class: { cheio: 'd-cor', azulCheio: 'd-azul', contorno: 'd-campo' }[tom], x, y, width: w, height: h, rx: o.rx ?? 8 }),
       this.tc(x + w / 2, y + h / 2, rotulo, { tam, ancora: 'meio', cor: tom === 'contorno' ? undefined : 'claro' }),
     ];
   }
@@ -278,12 +278,12 @@ class Cena {
     const itens = [0, 1, 2, 3, 4, 5, 6].map((i) => {
       const cy = 46 + i * 24;
       return i === ativo
-        ? [el('rect', { class: 'd-floresta', x: 5, y: cy - 10, width: 20, height: 20, rx: 6 }), el('circle', { class: 'd-branca', cx: 15, cy, r: 3 })]
+        ? [el('rect', { class: 'd-azul', x: 5, y: cy - 10, width: 20, height: 20, rx: 6 }), el('circle', { class: 'd-branca', cx: 15, cy, r: 3 })]
         : el('circle', { class: 'd-lateral', cx: 15, cy, r: 2.6 });
     });
     return [
-      el('rect', { class: 'd-carvao', x: 0, y: 0, width: 30, height: 216 }),
-      el('rect', { class: 'd-salvia', x: 8, y: 10, width: 14, height: 14, rx: 4.5 }),
+      el('rect', { class: 'd-tinta', x: 0, y: 0, width: 30, height: 216 }),
+      el('rect', { class: 'd-azul-claro', x: 8, y: 10, width: 14, height: 14, rx: 4.5 }),
       itens,
     ];
   }
@@ -302,11 +302,11 @@ class Cena {
     return `M${n(x + a)} ${n(y)}H${n(x + w - b)}${canto(b, 1, 1)}V${n(y + h - c)}${canto(c, -1, 1)}H${n(x + d)}${canto(d, -1, -1)}V${n(y + a)}${canto(a, 1, -1)}z`;
   }
 
-  /** Círculo com um ícone no meio. o: tom (folha, cor, suave, verde, floresta), tam (do ícone), semSombra, alta. */
+  /** Círculo com um ícone no meio. o: tom (folha, cor, suave, azul, azulCheio), tam (do ícone), semSombra, alta. */
   selo(cx, cy, r, icone, o = {}) {
     const tom = o.tom || 'folha';
-    const fundo = { folha: 'd-folha d-borda', cor: 'd-cor', suave: 'd-suave', verde: 'd-salvia-suave', floresta: 'd-floresta', neutro: 'd-nevoa' }[tom];
-    const cor = o.cor ?? { folha: 'cor', cor: 'claro', suave: 'cor', verde: 'verde', floresta: 'claro', neutro: 'suave' }[tom];
+    const fundo = { folha: 'd-folha d-borda', cor: 'd-cor', suave: 'd-suave', azul: 'd-azul-suave', azulCheio: 'd-azul', neutro: 'd-fundo' }[tom];
+    const cor = o.cor ?? { folha: 'cor', cor: 'claro', suave: 'cor', azul: 'azul', azulCheio: 'claro', neutro: 'suave' }[tom];
     const tam = o.tam || Math.round(r * 1.15);
     const forma = el('circle', { class: fundo, cx, cy, r });
     return [

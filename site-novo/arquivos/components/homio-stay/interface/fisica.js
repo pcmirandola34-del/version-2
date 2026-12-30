@@ -19,8 +19,8 @@
 //
 // Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
 // de 144 Hz), que para sozinho quando todas chegam. Quem pede "reduzir
-// movimento" vê o valor ir direto ao alvo. Usado por mapa.js (a inclinação
-// do calendário do topo), conta.js (a conta da comissão), vitrine.js e duvidas.js.
+// movimento" vê o valor ir direto ao alvo. Usado por
+// conta.js (a conta da comissão) e duvidas.js.
 
 export default function fisica(H) {
   const PASSO = 1 / 240;        // s: passos pequenos deixam a mola estável em qualquer taxa de quadros

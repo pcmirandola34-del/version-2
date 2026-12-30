@@ -1,5 +1,9 @@
 # Página leve: sem biblioteca, sem build e sem foto pesada (23/12/2026)
 
+> **Na versão 2 há uma exceção**, combinada com o dono do projeto: a maquete 3D usa uma
+> biblioteca, com limites de peso e de velocidade ([decisão](maquete-em-3d.md)). O resto
+> continua como está escrito aqui. Os números abaixo são os da versão 1.
+
 **Pedido do usuário:** página rápida e fluida, "o mais rápido e menos apelativo".
 A resposta foi tirar peso antes de ele entrar: nenhuma biblioteca, nenhuma etapa
 de build, uma imagem só e desenhos feitos de HTML, CSS e SVG.

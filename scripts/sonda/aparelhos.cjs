@@ -77,7 +77,7 @@ const MEDIR = () => {
     .map(({ el, r }) => `${nome(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
   // Texto que encosta na borda da tela
   const encostado = [...new Set(textos.filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.left < 12 || innerWidth - r.right < 12); })
-    .filter((el) => !el.closest('.fichas, .cabecalho')).map(nome))].slice(0, 6);
+    .filter((el) => !el.closest('.planos__lista, .cabecalho')).map(nome))].slice(0, 6);
   // Palavra partida no meio: um pedaço numa linha e o resto na de baixo. O hífen
   // separa palavras ("pós-venda" pode quebrar no hífen)
   const partida = [];

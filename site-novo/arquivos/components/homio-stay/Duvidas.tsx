@@ -10,7 +10,7 @@ const Duvidas: React.FC = () => {
 
   return (
     <section className="secao" id="duvidas" aria-labelledby="duvidas-titulo">
-      <div className="container duvidas duvidas--centro">
+      <div className="container duvidas">
         <div className="secao__topo" data-adaptar="">
           <h2 id="duvidas-titulo" data-revelar="desfoque">{t.titulo} <em className="grifo">{t.grifo}</em></h2>
         </div>

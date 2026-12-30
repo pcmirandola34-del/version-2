@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Topo from '../components/homio-stay/Topo';
+import Problema from '../components/homio-stay/Problema';
 import Plataforma from '../components/homio-stay/Plataforma';
 import Reservas from '../components/homio-stay/Reservas';
+import Proprietario from '../components/homio-stay/Proprietario';
+import Ferramentas from '../components/homio-stay/Ferramentas';
 import Depoimento from '../components/homio-stay/Depoimento';
 import ParaQuem from '../components/homio-stay/ParaQuem';
-import Ferramentas from '../components/homio-stay/Ferramentas';
 import Planos from '../components/homio-stay/Planos';
 import Duvidas from '../components/homio-stay/Duvidas';
 import Agendar from '../components/homio-stay/Agendar';
@@ -46,8 +48,6 @@ function assumirPaginaPronta(raiz: HTMLElement) {
   const naTela = (el: Element) => el.getBoundingClientRect().top < window.innerHeight;
   raiz.classList.add('ligando');
   raiz.querySelectorAll('[data-revelar]').forEach((el) => naTela(el) && el.classList.add('visivel'));
-  const vitrine = raiz.querySelector('.vitrine');
-  if (vitrine && naTela(vitrine)) raiz.querySelectorAll('.ficha').forEach((el) => el.classList.add('vista'));
   raiz.classList.add('js');
   void raiz.offsetWidth;
   raiz.classList.remove('ligando');
@@ -97,16 +97,6 @@ const Landing: React.FC = () => {
       <Header onOpenModal={irParaAgenda} darkMode={true} />
 
       <div ref={raiz} className={veioPronta ? 'homio-stay' : 'homio-stay js'}>
-        {/* A letra do grifo do título (Cormorant Garamond) aparece na primeira tela. O
-            navegador a pede ao ler esta linha, sem esperar o estilo de baixo pedir.
-            Ela vai no pacote, em public/homio-stay/: nada é pedido a terceiros. */}
-        <link
-          rel="preload"
-          href="/homio-stay/cormorant-garamond-italico.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         <style dangerouslySetInnerHTML={{ __html: estilo }} />
         <div className="fundo-trilho" aria-hidden="true">
           <div className="fundo-brilho" />
@@ -114,11 +104,13 @@ const Landing: React.FC = () => {
 
         <main id="conteudo" tabIndex={-1}>
           <Topo />
+          <Problema />
           <Plataforma />
           <Reservas />
+          <Proprietario />
+          <Ferramentas />
           <Depoimento />
           <ParaQuem />
-          <Ferramentas />
           <Planos />
           <Duvidas />
           <Agendar />

@@ -6,73 +6,69 @@
 
    Toda cor nova da página entra aqui, em variável.
 
-   Cenas escuras: o topo, a faixa das reservas diretas e o cartão de agendar são escuros,
+   Cenas escuras: o topo, a faixa das reservas diretas e o fim da página são escuros,
    como no site da Homio. Quem tem class="cena-escura" recebe as cores escuras
    (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
    ═══════════════════════════════════════════════════════ */
 
-/* ─── Homio Stay: os tons do Aura, para os desenhos ───
-   O sistema por dentro é creme e verde-floresta (as telas reais mostram isso). Os
-   desenhos da página usam esses tons, em pouca quantidade, para parecerem com o
-   produto; a página em si continua nas cores da Homio. */
+/* ─── Os tons das telas desenhadas ───
+   Os desenhos que imitam telas do sistema (as janelas de "Um dia", o celular da
+   extranet, as doze ferramentas) usam só as cores da Homio: o azul da identidade no
+   que é do sistema, o roxo no que a página destaca, o lilás no que está pendente.
+   Até a versão 1 eles eram creme e verde, as cores do Aura
+   (decisoes/marca-so-da-homio.md). A única tela que fica com as cores dela é a do
+   financeiro, que é uma captura de verdade. */
 :root {
-  --stay-floresta: #3d5a4c;
-  --stay-floresta-escura: #1e2d25;
-  --stay-musgo: #5c7a68;
-  --stay-salvia: #b8c4b0;
-  --stay-nevoa: #f5f1ec;
-  --stay-linho: #d4c8b8;
-  --stay-madeira: #8b6f47;
-  --stay-dourado: #c9a96e;
-  --stay-carvao: #2c2a25;
-  /* De onde vem cada reserva, no mapa do topo e nos desenhos: o site próprio leva
-     a cor da marca; os canais de fora, tons neutros do Aura (o musgo do Booking
-     clareia na cena escura: ver "Cenas escuras", no fim) */
-  --canal-direto: var(--homio-roxo4);
-  --canal-ota-1: var(--stay-dourado);
-  --canal-ota-2: var(--stay-musgo);
+  --tela-azul: #1456c9;                          /* azul 2 da Homio: 6,2:1 no branco */
+  --tela-azul-escuro: #103d8c;
+  --tela-azul-medio: #5b8be0;
+  --tela-azul-claro: #b9cef3;
+  --tela-azul-suave: #e2ebfb;                    /* fundo de etiqueta azul */
+  --tela-azul-suave-fundo: rgba(20, 86, 201, 0.1);
+  --tela-roxo: #5417b2;
+  --tela-lilas: #b48bf0;
+  --tela-lilas-suave: #ede3fb;                   /* fundo de etiqueta de pendência */
+  --tela-lilas-tinta: #5417b2;                   /* a letra sobre ele: 7:1 */
+  --tela-fundo: #f4f4fa;
+  --tela-linha: #cfd0e0;
+  --tela-linha-suave: rgba(207, 208, 224, 0.5);
+  --tela-tinta: #1d1a2a;
+  --tela-tinta-suave: rgba(29, 26, 42, 0.72);
+  --tela-papel: #ffffff;
+  --tela-fio: rgba(29, 26, 42, 0.12);
+  --tela-palco: #e6e6f2;                         /* o fim do degradê do fundo dos desenhos */
+  --tela-risco: #e0e0ec;                         /* divisórias e o fio em volta dos cartões */
+  --tela-texto: #5b586c;                         /* rótulo apagado: 6,8:1 no branco */
+  --tela-sombra: rgba(29, 26, 42, 0.1);
+  --tela-sombra-alta: rgba(29, 26, 42, 0.22);
+  /* De onde vem cada reserva: o site próprio leva a cor da marca */
+  --canal-direto: var(--homio-roxo2);
+  --canal-ota-1: var(--homio-azul3);
+  --canal-ota-2: #8a86a3;
 }
 
-/* ─── O mapa de reservas do topo ───
-   O painel do calendário, em css/style.css (.mapa). Ele só existe na cena escura
-   do topo: por isso estas cores são fixas, sem par claro. A etiqueta que flutua
-   sobre ele usa também a --etiqueta-borda, a --etiqueta-sombra, o --ok e o
-   --ok-halo, das cores fixas, mais abaixo. */
+/* ─── O calendário de reservas, no passo do channel manager (.mapa) ─── */
 :root {
-  --mapa-etiqueta: rgba(18, 18, 26, 0.97);      /* a etiqueta: quase opaca, para as barras de baixo não aparecerem através dela */
-  --mapa-fundo-1: #232031;                       /* o painel, em cima: opaco, para a letra sair nítida */
-  --mapa-fundo-2: #13111b;                       /* e embaixo */
-  --mapa-luz: rgba(118, 57, 180, 0.3);          /* luz roxa atrás do painel: solta ele do fundo */
-  --mapa-fio: rgba(255, 255, 255, 0.07);        /* as linhas da grade */
+  --mapa-etiqueta: #ffffff;
+  --mapa-fundo-1: #ffffff;
+  --mapa-fundo-2: #f4f4fa;
+  --mapa-fio: rgba(29, 26, 42, 0.09);
 }
 
-/* ─── Os desenhos da Plataforma ───
-   As três janelas que imitam telas do sistema (.arte--stay, em css/style.css).
-   Os tons que faltavam para elas parecerem o produto: o branco dos cartões, o
-   carvão apagado dos rótulos e os fundos claros das etiquetas. Só aparecem
-   dentro dessas janelas, que são claras: não há par escuro. O dourado suave do
-   "Em limpeza" é o das fichas, logo abaixo. */
+/* ─── Os palcos da maquete ───
+   O fundo por trás do modelo 3D e das imagens dele. Em "Um dia" ele acompanha a hora
+   de cada passo (css/secoes.css) */
 :root {
-  --stay-papel: #ffffff;                          /* cartão branco sobre o creme */
-  --stay-carvao-suave: rgba(44, 42, 37, 0.72);    /* rótulo apagado: 5,4:1 no creme, 5,7:1 no branco */
-  --stay-fio: rgba(44, 42, 37, 0.12);             /* borda dos cartões e linhas de lista */
-  --stay-floresta-suave: rgba(61, 90, 76, 0.12);  /* fundo da etiqueta verde ("Pronto", o canal) */
-  --stay-linho-suave: rgba(212, 200, 184, 0.55);  /* o dia de tarifa mais baixa */
-}
-
-/* ─── Os desenhos das fichas ───
-   Os doze desenhos da seção Ferramentas (as classes d-*, em css/style.css,
-   escritas por scripts/desenhos/). Os tons que eles pedem além dos de cima. Só
-   há versão clara: as fichas moram numa parte clara da página. */
-:root {
-  --stay-palco: #ebe5db;           /* o fim do degradê do fundo dos desenhos: a névoa, um tom abaixo */
-  --stay-risco: #e7e0d5;           /* divisórias e o fio em volta dos cartões */
-  --stay-texto: #676257;           /* rótulo apagado: 6,1:1 no branco, 5,4:1 na névoa */
-  --stay-salvia-suave: #e3eadf;    /* fundo de etiqueta verde; a floresta por cima dá 6,2:1 */
-  --stay-dourado-suave: #f3e8d2;   /* fundo de etiqueta de pendência (também o "Em limpeza" da Plataforma) */
-  --stay-dourado-tinta: #6b4f1f;   /* a letra sobre o dourado suave: 6,2:1 */
-  --stay-sombra: rgba(44, 42, 37, 0.1);
-  --stay-sombra-alta: rgba(44, 42, 37, 0.22);   /* o que flutua por cima do resto */
+  --palco-base: #0d0c16;
+  --palco-manha: #57466f;
+  --palco-dia: #4a4d78;
+  --palco-meio: #565a80;
+  --palco-tarde: #6b4568;
+  --palco-noite: #2d1a5e;
+  --chaveiro-1: #211e2e;                         /* o quadro de chaves da recepção */
+  --chaveiro-2: #16141f;
+  --chaveiro-metal-1: #d9d8e6;
+  --chaveiro-metal-2: #8d8aa3;
 }
 
 /* ─── Os planos ───
@@ -101,16 +97,12 @@
   --cena-agende: #080808;
   /* Brilho roxo no canto das cenas */
   --cena-brilho: rgba(84, 23, 178, 0.36);
-  --agende-brilho-1: rgba(54, 21, 119, 0.62);
-  --agende-brilho-2: rgba(165, 82, 251, 0.2);
   --botao-brilho: rgba(165, 82, 251, 0.45);   /* halo do botão roxo com o mouse em cima */
 
-  /* A etiqueta que flutua sobre o mapa do topo (borda e sombra) e o verde de
-     "acabou de entrar": o ponto da etiqueta e, na conta da comissão, a fatia
-     que fica com o dono no site próprio */
-  --etiqueta-borda: rgba(255, 255, 255, 0.15);
-  --etiqueta-sombra: rgba(0, 0, 0, 0.5);
-  --ok: #34d399;                               /* 9,3:1 na etiqueta do mapa */
+  /* O verde de "é seu": na conta da comissão, a fatia que fica com o dono no site
+     próprio; e o ponto de "reserva direta" no calendário */
+  --etiqueta-sombra: rgba(29, 26, 42, 0.28);
+  --ok: #34d399;                               /* só nas cenas escuras; na clara, --desenho-ok-tinta */
   --ok-halo: rgba(52, 211, 153, 0.5);
 
   /* Letra sobre o roxo cheio, nos desenhos: igual na parte clara e na escura */
@@ -133,9 +125,6 @@
      jornada, os fios e a inicial dos depoimentos */
   --marca-a: #5417b2;
   --marca-b: #1456c9;
-  /* Degradê do destaque em título de cena escura (só existe dentro delas) */
-  --titulo-a: #5417b2;
-  --titulo-b: #191919;
 
   /* Botão de voltar ao topo: vidro pequeno que flutua no canto */
   --topo-fundo: rgba(249, 250, 251, 0.6);
@@ -148,16 +137,11 @@
   --cartao-borda-ativa: rgba(84, 23, 178, 0.3);
   --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05);
   --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08);
-  /* A linha em volta de cada ficha das Ferramentas (18/12/2026): cinza, com o
-     roxo do símbolo acendendo no canto de cima e o azul no de baixo */
-  --ficha-linha: rgba(25, 25, 25, 0.13);
-  --ficha-linha-roxa: rgba(84, 23, 178, 0.45);
-  --ficha-linha-azul: rgba(20, 86, 201, 0.32);
   /* Botão de contorno e o "+" das dúvidas: fundo ao passar o mouse */
   --toque-fundo: rgba(84, 23, 178, 0.06);
   /* Sombra do botão roxo */
   --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55);
-  --sombra-roxa: rgba(84, 23, 178, 0.5);       /* a das setas do carrossel e a das pílulas do fecho, com o mouse em cima */
+  --sombra-roxa: rgba(84, 23, 178, 0.5);       /* a do atalho do celular e a das pílulas do fecho, com o mouse em cima */
 
   --brilho-1: rgba(165, 82, 251, 0.16);
   --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
@@ -194,8 +178,6 @@
   --destaque: #a552fb;           /* 4,9:1 no fundo escuro */
   --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
   --marca-b: #0187fe;
-  --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
-  --titulo-b: #ffffff;
 
   --topo-fundo: rgba(12, 11, 22, 0.55);
   --topo-sombra: rgba(0, 0, 0, 0.55);
@@ -220,10 +202,8 @@
   --desenho-suave: #43315f;
   --desenho-sombra: rgba(0, 0, 0, 0.4);
 
-  /* O Booking no mapa de reservas do topo (as barras e o quadradinho da legenda):
-     o musgo do Aura, mais claro. O de base (#5c7a68) ficava apagado no painel
-     escuro; este é o mesmo verde (o mesmo matiz), com mais luz. A letra clara
-     das barras fica em 7,3:1 */
-  --canal-ota-2: #83b999;
+  --canal-direto: var(--homio-roxo4);
+  --canal-ota-1: #5cb0ff;
+  --canal-ota-2: #a9a5c4;
 }
 } /* fim do @media screen das cenas escuras */

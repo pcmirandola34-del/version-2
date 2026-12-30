@@ -10,6 +10,9 @@
 //   node scripts/firefox/firefox.cjs                as duas páginas, as duas larguras
 //   node scripts/firefox/firefox.cjs --ingles       só a página em inglês
 //   node scripts/firefox/firefox.cjs --portugues    só a página em português
+//   node scripts/firefox/firefox.cjs --computador   só em 1366 (ou --celular, só em 390). Com o idioma,
+//                                                   divide a rodada em quatro pedaços de um minuto
+//   node scripts/firefox/firefox.cjs --so-fotos     só as fotos tela por tela
 //   node scripts/firefox/firefox.cjs --sem-fotos    só as medidas, sem as fotos tela por tela
 //   node scripts/firefox/firefox.cjs --pasta C:/Temp/copia
 //                                                   outra cópia da página (ver scripts/chrome.cjs)
@@ -31,16 +34,18 @@
 // O que confere, em cada largura e em cada idioma, e sai com código 1 se algo falhar:
 //   - a página abre sem erro de JavaScript e sem arquivo que não carregou, o
 //     sistema de interface liga (window.homioPronto, classes "js" e "pronto");
-//   - nada passa da largura da janela: nem a página, nem uma das nove seções;
-//   - a letra chegou: Montserrat 800 e o itálico Cormorant Garamond 600;
-//   - nenhum grifo de título (a expressão em itálico) partido em duas linhas;
-//   - o mapa do topo aparece;
+//   - nada passa da largura da janela: nem a página, nem uma das onze seções;
+//   - a letra chegou: Montserrat 800, e nenhuma outra é pedida nem usada;
+//   - nenhum grifo de título (a expressão na cor da marca) partido em duas linhas;
+//   - a pousada do topo aparece (a imagem, ou o 3D por cima dela);
+//   - o interruptor do problema apaga e acende as soluções;
 //   - a conta da comissão responde ao controle deslizante (diária de 1500);
 //   - a segunda dúvida abre e fecha com o clique;
-//   - a seta do carrossel passa as fichas;
+//   - tocar numa chave do quadro das ferramentas abre a ficha dela, e só ela;
 //   - os três planos ficam lado a lado em 1366 e os botões levam ao checkout;
 //   - o botão de idioma vai e volta (em 390, pelo menu).
-// Só registra, sem acusar: se este Firefox aceita subgrid, color-mix e text-wrap,
+// Só registra, sem acusar: se o 3D ligou (sem janela, o Firefox pode não ter placa de
+// vídeo, e aí fica a imagem, que é o combinado), se este Firefox aceita subgrid, color-mix e text-wrap,
 // o que ele responde sobre ponteiro e barra de rolagem, quantos quadros por
 // segundo desenha e a altura de cada seção (para comparar com o Chrome).
 //
@@ -74,7 +79,8 @@ const CANDIDATOS = [
 const FIREFOX = CANDIDATOS.find((c) => fs.existsSync(c));
 
 const SAIDA = path.join(RAIZ, '.tmp', 'firefox');
-const JANELAS = [{ largura: 1366, altura: 800 }, { largura: 390, altura: 844 }];
+const JANELAS = [{ largura: 1366, altura: 800 }, { largura: 390, altura: 844 }]
+  .filter((j) => !process.argv.includes(j.largura === 1366 ? '--celular' : '--computador'));
 const CELULAR = 520;      // até esta largura a rodada imita o celular (barra por cima, ponteiro de dedo)
 const PRAZO = 60000;      // o computador pode estar ocupado: nenhuma espera do navegador passa disto
 const SOBRA = 100;        // quanto uma foto repete da anterior, em px: a barra do topo cobre uns 85
@@ -83,6 +89,9 @@ const CHECKOUT = 'https://www.auraforstay.com.br/checkout?plano=';
 
 const args = process.argv.slice(2);
 const SEM_FOTOS = args.includes('--sem-fotos');
+const SO_FOTOS = args.includes('--so-fotos');
+// Cada pedaço da rodada tem o relatório dele: relatorio.txt é o da rodada inteira
+const PEDACO = ['--ingles', '--portugues', '--computador', '--celular', '--so-fotos'].filter((a) => args.includes(a)).map((a) => a.slice(1)).join('');
 const IDIOMAS = [
   { sigla: 'pt', arquivo: 'index.html', lang: 'pt-BR', diaria: 'R$ 1.500' },
   { sigla: 'en', arquivo: 'en/index.html', lang: 'en', diaria: 'R$ 1,500' },
@@ -222,13 +231,13 @@ async function medirPagina(navegador, site, idioma, janela) {
         return Math.abs(com - tela.measureText('Reservas diretas, sem comissão 0123').width) > 0.5;
       };
       const carregadas = (familia) => [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === familia && f.status === 'loaded').length;
-      const mapa = document.querySelector('.mapa');
-      const caixaMapa = mapa ? mapa.getBoundingClientRect() : null;
-      // O grifo é a expressão em itálico de cada título. Partido em duas linhas, deixa
-      // uma palavra sozinha embaixo ("Homio / Stay."). No Firefox isso acontece onde
-      // no Chrome não: o grifo é 16% maior que o resto, a linha em que ele cai fica
-      // mais alta, e o Firefox desiste de equilibrar o título (text-wrap: balance)
-      // quando a altura das linhas muda de uma tentativa para a outra
+      const palco = document.querySelector('.palco--topo');
+      const pousada = palco && palco.querySelector('.palco__foto img');
+      const caixaPousada = pousada ? pousada.getBoundingClientRect() : null;
+      // Letra de outra família em algum texto à vista: a marca da Homio só tem a Montserrat
+      const outrasLetras = [...new Set([...document.querySelectorAll('body *')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length).map((el) => getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '')))].filter((f) => f !== 'Montserrat');
+      // O grifo é a expressão na cor da marca de cada título. Partido em duas linhas,
+      // deixa uma palavra sozinha embaixo ("Homio / Stay.")
       const partidos = [...document.querySelectorAll('.grifo')].filter((g) => g.getClientRects().length > 1).map((g) => {
         const titulo = g.closest('h1, h2, h3') || g.parentElement;
         return `"${g.textContent.trim()}", em "${titulo.textContent.trim().replace(/\s+/g, ' ')}"`;
@@ -246,8 +255,8 @@ async function medirPagina(navegador, site, idioma, janela) {
         secoes,
         largas: secoes.filter((s) => s.largura > largura + 0.5),
         montserrat: { check: document.fonts.check('800 16px Montserrat'), arquivos: carregadas('Montserrat'), desenha: mede('800 40px Montserrat', 'monospace') },
-        cormorant: { check: document.fonts.check('italic 600 16px "Cormorant Garamond"'), arquivos: carregadas('Cormorant Garamond'), desenha: mede('italic 600 40px "Cormorant Garamond"', 'monospace') },
-        mapa: caixaMapa ? { largura: Math.round(caixaMapa.width), altura: Math.round(caixaMapa.height), visivel: getComputedStyle(mapa).display !== 'none' && getComputedStyle(mapa).visibility !== 'hidden' } : null,
+        outrasLetras,
+        pousada: caixaPousada ? { largura: Math.round(caixaPousada.width), altura: Math.round(caixaPousada.height), carregou: pousada.complete && pousada.naturalWidth > 0, em3D: palco.classList.contains('palco--vivo') } : null,
         subgrid: CSS.supports('grid-template-rows', 'subgrid'),
         colorMix: CSS.supports('color', 'color-mix(in srgb, red, blue)'),
         balance: CSS.supports('text-wrap', 'balance'),
@@ -260,10 +269,11 @@ async function medirPagina(navegador, site, idioma, janela) {
     conferir(base.pronto && base.js && base.classePronto, onde, 'o sistema de interface ligou (homioPronto, classes "js" e "pronto")', { homioPronto: base.pronto, js: base.js, pronto: base.classePronto });
     conferir(base.lang === idioma.lang, onde, `lang="${idioma.lang}"`, base.lang);
     conferir(base.rolavel <= base.largura, onde, 'a página não passa da largura da janela', `página ${base.rolavel} px, janela ${base.largura} px`);
-    conferir(base.secoes.length === 9 && base.largas.length === 0, onde, 'as nove seções cabem na janela', base.largas.length ? base.largas : `${base.secoes.length} seções, a mais larga com ${Math.max(...base.secoes.map((s) => s.largura))} px`);
+    conferir(base.secoes.length === 11 && base.largas.length === 0, onde, 'as onze seções cabem na janela', base.largas.length ? base.largas : `${base.secoes.length} seções, a mais larga com ${Math.max(...base.secoes.map((s) => s.largura))} px`);
     conferir(base.montserrat.check && base.montserrat.arquivos > 0 && base.montserrat.desenha, onde, 'a letra Montserrat 800 chegou', base.montserrat);
-    conferir(base.cormorant.check && base.cormorant.arquivos > 0 && base.cormorant.desenha, onde, 'a letra do grifo, Cormorant Garamond itálico 600, chegou', base.cormorant);
-    conferir(!!base.mapa && base.mapa.visivel && base.mapa.largura > 0 && base.mapa.altura > 0, onde, 'o mapa do topo aparece', base.mapa && `${base.mapa.largura} × ${base.mapa.altura} px`);
+    conferir(base.outrasLetras.length === 0, onde, 'nenhum texto usa outra letra', base.outrasLetras);
+    conferir(!!base.pousada && base.pousada.carregou && base.pousada.largura >= base.largura * 0.95 && base.pousada.altura > 100, onde, 'a pousada do topo aparece, de ponta a ponta', base.pousada && `${base.pousada.largura} × ${base.pousada.altura} px`);
+    nota('a maquete 3D do topo', base.pousada && base.pousada.em3D ? 'ligou neste Firefox' : 'não ligou até aqui: fica a imagem');
     conferir(base.partidos.length === 0, onde, 'nenhum grifo de título partido em duas linhas', base.partidos);
     nota('este Firefox aceita subgrid', base.subgrid ? 'sim' : 'não');
     nota('este Firefox aceita color-mix', base.colorMix ? 'sim' : 'não');
@@ -274,7 +284,22 @@ async function medirPagina(navegador, site, idioma, janela) {
     // Para comparar com o Chrome (node scripts/sonda/medir.cjs): seção mais alta ou mais baixa é layout diferente
     nota('altura de cada seção, em px', base.secoes.map((s) => `${s.id} ${s.altura}`).join(', '));
 
-    // 2. A conta da comissão. O número corre até o valor novo: com a máquina
+    // 2. O interruptor: um clique apaga as soluções, outro acende
+    const soluc = () => pagina.evaluate(() => ({ ligado: document.querySelector('.interruptor__botao').getAttribute('aria-checked') === 'true', opacidades: [...document.querySelectorAll('.par__saida')].map((s) => Math.round(getComputedStyle(s).opacity * 100) / 100) }));
+    await pagina.evaluate(() => document.querySelector('.interruptor').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    // Ela se acende sozinha uma vez, pouco depois de chegar: só então se mexe nela
+    await ate(soluc, (s) => s.ligado, 7000);
+    await esperar(900);
+    const voltas = [];
+    for (let vez = 0; vez < 2; vez++) {
+      const era = (await soluc()).ligado;
+      await pagina.click('.interruptor__botao');
+      const foi = await ate(soluc, (s) => s.ligado === !era && s.opacidades.length === 5 && s.opacidades.every((o) => o === (era ? 0 : 1)));
+      voltas.push({ foiPara: era ? 'apagado' : 'aceso', chegou: foi.chegou, levou: segundos(foi.ms) });
+    }
+    conferir(voltas.every((v) => v.chegou), onde, 'o interruptor apaga e acende as cinco soluções', voltas);
+
+    // 3. A conta da comissão. O número corre até o valor novo: com a máquina
     // folgada chega antes de 1,5 s; aqui se espera mais e se anota quanto levou
     const conta = await pagina.evaluate(async () => {
       const faixa = document.getElementById('conta-diaria');
@@ -306,7 +331,7 @@ async function medirPagina(navegador, site, idioma, janela) {
     await pagina.setViewport({ width: janela.largura, height: janela.altura });
     await esperar(300);
 
-    // 3. As dúvidas: a segunda abre e fecha
+    // 4. As dúvidas: a segunda abre e fecha
     const segunda = '#duvidas details:nth-of-type(2)';
     const duvida = () => pagina.evaluate((s) => {
       const d = document.querySelector(s);
@@ -324,43 +349,19 @@ async function medirPagina(navegador, site, idioma, janela) {
     const fechou = await ate(duvida, (d) => !!d && !!fechada && !d.aberta && d.caixa === fechada.caixa);
     conferir(fechou.chegou, onde, 'clicar de novo fecha, na altura de antes', { depois: fechou.visto, levou: segundos(fechou.ms) });
 
-    // 4. O carrossel: a seta de avançar passa as fichas
-    const fichas = () => pagina.evaluate(() => {
-      const todas = [...document.querySelectorAll('#resultados .ficha')];
-      const janelaDasFichas = document.querySelector('#resultados .fichas-janela');
-      return {
-        esquerdas: todas.map((f) => Math.round(f.getBoundingClientRect().left)),
-        passo: todas.length > 1 ? Math.round(todas[1].getBoundingClientRect().left - todas[0].getBoundingClientRect().left) : 0,
-        rolagem: janelaDasFichas ? Math.round(janelaDasFichas.scrollLeft) : 0,
-      };
+    // 5. O quadro de chaves: tocar numa chave abre a ficha dela, e só ela
+    const quadroDeChaves = () => pagina.evaluate(() => {
+      const fichas = [...document.querySelectorAll('#resultados .ficha')];
+      return { chaves: fichas.length, abertas: fichas.map((f, i) => ({ i: i + 1, a: f.querySelector('.ficha__aberta'), b: f.querySelector('.chave__botao') })).filter((f) => f.a.getClientRects().length).map((f) => ({ ficha: f.i, dito: f.b.getAttribute('aria-expanded'), desenho: Math.round(f.a.querySelector('.desenho').getBoundingClientRect().width), opaca: getComputedStyle(f.a).opacity === '1' })) };
     });
-    const setas = await pagina.evaluate(() => [...document.querySelectorAll('#resultados [data-passar]')].map((s) => {
-      const c = s.getBoundingClientRect();
-      return { sentido: s.dataset.passar, nome: s.getAttribute('aria-label'), largura: Math.round(c.width), altura: Math.round(c.height), visivel: getComputedStyle(s).display !== 'none' && getComputedStyle(s).visibility !== 'hidden' };
-    }));
-    conferir(setas.length === 2 && setas.every((s) => s.visivel && s.largura > 0 && s.altura > 0), onde, 'o carrossel tem as duas setas, à vista', setas);
-    if (setas.length === 2 && setas.every((s) => s.visivel)) {
-      const avanca = '#resultados [data-passar="1"]';
-      await pagina.hover(avanca); // com o mouse em cima a fileira para de andar sozinha
-      await esperar(1500);
-      const parada1 = await fichas();
-      await esperar(700);
-      const parada2 = await fichas();
-      await pagina.click(avanca);
-      await esperar(2500);
-      const depois = await fichas();
-      // Quanto andou a ficha que mais andou. A fileira dá a volta: uma ficha
-      // que sai por um lado reaparece do outro, e por isso vale a mediana
-      const andou = (a, b) => {
-        const d = a.esquerdas.map((x, i) => Math.abs(x - b.esquerdas[i])).sort((x, y) => x - y);
-        return d.length ? d[Math.floor(d.length / 2)] : 0;
-      };
-      const sozinha = andou(parada1, parada2);
-      const comSeta = andou(parada2, depois);
-      conferir(comSeta > 40 && comSeta > sozinha * 3, onde, 'clicar na seta de avançar passa as fichas', `andou ${comSeta} px com o clique (uma ficha tem ${parada2.passo} px); parada, em 0,7 s, andou ${sozinha} px`);
-    }
+    const chegada = await quadroDeChaves();
+    await pagina.evaluate(() => document.querySelectorAll('.chave__botao')[6].scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await esperar(500);
+    await (await pagina.$$('.chave__botao'))[6].click();
+    const setima = await ate(quadroDeChaves, (q) => q.abertas.length === 1 && q.abertas[0].ficha === 7 && q.abertas[0].opaca);
+    conferir(chegada.chaves === 12 && chegada.abertas.length === 1 && chegada.abertas[0].ficha === 1 && setima.chegou && setima.visto.abertas[0].dito === 'true' && setima.visto.abertas[0].desenho > 100, onde, 'o quadro tem doze chaves, e tocar na sétima abre só a ficha dela', { chegada: chegada.abertas, depois: setima.visto.abertas });
 
-    // 5. Os planos
+    // 6. Os planos
     const planos = await pagina.evaluate(() => ({
       cartoes: [...document.querySelectorAll('#planos .plano')].map((p) => {
         const c = p.getBoundingClientRect();
@@ -375,8 +376,8 @@ async function medirPagina(navegador, site, idioma, janela) {
     else conferir(tres && (mesmaLinha || empilhados) && planos.cartoes.every((c) => c.largura <= base.largura), onde, `os três planos cabem na janela (${mesmaLinha ? 'lado a lado' : 'um embaixo do outro'})`, planos.cartoes);
     conferir(planos.botoes.length === 3 && ['start', 'core', 'max'].every((p, i) => planos.botoes[i] === CHECKOUT + p), onde, 'os três botões levam ao checkout do Aura (start, core, max)', planos.botoes);
 
-    // 6. As fileiras do celular (até 640 px, celular/celular.css): cada lista desliza de
-    // lado, tem uma aba ou um ponto por cartão (interface/celular.js), e a marca
+    // 7. A fileira dos planos no celular (até 640 px, celular/celular.css): desliza de
+    // lado, tem uma aba por cartão (interface/celular.js), e a marca
     // acompanha quando a lista vai até o último cartão. E a foto do financeiro cobre
     // a janela dela: a medida da foto usa cqh e cqw, que os navegadores ganharam em 2023.
     // A fileira dos planos tem a altura do plano da vez (max-height com variável e
@@ -386,7 +387,7 @@ async function medirPagina(navegador, site, idioma, janela) {
       const fileiras = await pagina.evaluate(async () => {
         const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
         const achadas = [];
-        for (const seletor of ['.frentes', '.pares', '.depoimentos', '.planos__lista']) {
+        for (const seletor of ['.planos__lista']) {
           const lista = document.querySelector(seletor);
           if (!lista) { achadas.push({ lista: seletor, cartoes: 0 }); continue; }
           const cartoes = [...lista.children];
@@ -423,8 +424,8 @@ async function medirPagina(navegador, site, idioma, janela) {
         const cobre = !!t && !!f && f.left <= t.left + 0.5 && f.top <= t.top + 0.5 && f.right >= t.right - 0.5 && f.bottom >= t.bottom - 0.5;
         return { achadas, planos, cobre, janela: t ? [Math.round(t.width), Math.round(t.height)] : null, foto: f ? [Math.round(f.width), Math.round(f.height)] : null };
       });
-      const certas = fileiras.achadas.length === 4 && fileiras.achadas.every((f) => f.desliza && f.cartoes > 1 && f.marcas === f.cartoes && f.marcadoNoUltimo === f.cartoes && f.inteiro);
-      conferir(certas, onde, 'as quatro fileiras do celular deslizam de lado, com uma aba ou um ponto por cartão, e a marca acompanha até o último', fileiras.achadas);
+      const certas = fileiras.achadas.length === 1 && fileiras.achadas.every((f) => f.desliza && f.cartoes > 1 && f.marcas === f.cartoes && f.marcadoNoUltimo === f.cartoes && f.inteiro);
+      conferir(certas, onde, 'a fileira dos planos desliza de lado, com uma aba por cartão, e a marca acompanha até o último', fileiras.achadas);
       conferir(fileiras.planos.length === 3 && fileiras.planos.every((p) => p.pe >= -2 && p.pe <= 3), onde, 'a fileira dos planos tem a altura do plano da vez: nenhum cartão com o pé cortado nem vazio', fileiras.planos);
       conferir(fileiras.cobre, onde, 'a foto do financeiro cobre a janela dela', { janela: fileiras.janela, foto: fileiras.foto });
     }
@@ -560,7 +561,7 @@ async function medidaAvulsa(conta) {
   const comeco = Date.now();
   let versao = '';
   try {
-    for (const janela of JANELAS) {
+    for (const janela of SO_FOTOS ? [] : JANELAS) {
       const navegador = await abrirFirefox(janela);
       try {
         if (!versao) {
@@ -612,6 +613,6 @@ async function medidaAvulsa(conta) {
   }
   dizer(`Levou ${Math.round((Date.now() - comeco) / 1000)} s. Fotos e relatório em ${SAIDA}`);
   dizer('Não conferido aqui: a aparência (olhar as fotos), o Firefox do Android e o Safari.');
-  await gravar(path.join(SAIDA, 'relatorio.txt'), linhas.join('\n') + '\n');
+  await gravar(path.join(SAIDA, `relatorio${PEDACO}.txt`), linhas.join('\n') + '\n');
   process.exit(achados.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

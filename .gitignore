@@ -13,3 +13,6 @@ scripts/navegadores/node_modules/
 # Arquivos do sistema e do editor
 Thumbs.db
 .DS_Store
+
+# Dependências da maquete 3D (three.js e esbuild): npm ci --prefix scripts/tresd
+scripts/tresd/node_modules/

@@ -1,5 +1,10 @@
 # Celular e tablet: uma arte própria, no mesmo HTML (25/12/2026)
 
+> **Versão 2 (29/12/2026).** Este texto é da versão 1. Na versão 2 o arranjo do celular mora junto de cada seção, e
+> a pasta `celular/` guarda só três coisas ([LEIA-ME](../celular/LEIA-ME.md),
+> [estrutura](estrutura-da-versao-2.md)). A pesquisa e as medidas de toque e de letra
+> continuam servindo.
+
 **Pedido do dono do projeto,** em 25/12/2026: montar uma pasta, dentro dos
 arquivos, com uma interface separada para quem acessa pelo celular ou por
 aparelho que peça essa arrumação, como o tablet. Um desenho diferente do que o

@@ -1,11 +1,10 @@
 // Fotografa, um por um, os cartões de uma fileira do celular: as listas que na
-// arte do celular deslizam de lado (as frentes da Plataforma, as situações do
-// problema, os depoimentos e os planos). A prancha (prancha.cjs) rola a página
+// arte do celular deslizam de lado (na versão 2, só a dos planos). A prancha (prancha.cjs) rola a página
 // para baixo e só vê o cartão que está à vista; esta ferramenta desliza a
 // fileira e fotografa cada cartão, com as abas ou os pontos dele.
 //
-//   node scripts/celular/fileira.cjs                          as quatro fileiras, em 390 x 844
-//   node scripts/celular/fileira.cjs --lista ".frentes"       só aquela
+//   node scripts/celular/fileira.cjs                          a fileira dos planos, em 390 x 844
+//   node scripts/celular/fileira.cjs --lista ".outra__lista"  outra lista que deslize
 //   node scripts/celular/fileira.cjs --largura 320 --altura 700
 //   node scripts/celular/fileira.cjs --arquivo en/index.html --nome ingles
 //   node scripts/celular/fileira.cjs --movimento              com as animações (o padrão é
@@ -47,7 +46,7 @@ const largura = Number(valor('largura', 390));
 const altura = Number(valor('altura', 844));
 const arquivo = valor('arquivo', 'index.html');
 const nome = valor('nome', 'celular');
-const LISTAS = valor('lista', '') ? [valor('lista', '')] : ['.frentes', '.pares', '.depoimentos', '.planos__lista'];
+const LISTAS = valor('lista', '') ? [valor('lista', '')] : ['.planos__lista'];
 const pasta = path.join(RAIZ, '.tmp', 'celular');
 const ACIMA = 70;  // px acima da lista que entram na foto: as abas
 const ABAIXO = 40; // px abaixo: os pontos

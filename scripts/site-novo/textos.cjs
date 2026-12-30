@@ -20,8 +20,8 @@
 //
 // RÓTULOS DE DESENHO. Os nomes, datas e valores de dentro dos desenhos são
 // exemplos. Os das fichas de Ferramentas são escritos em scripts/desenhos/fichas.cjs
-// e lidos daqui. Os dos outros desenhos (o mapa do topo, as artes da Plataforma e
-// das Reservas) ficam no fim do bloco de cada componente, numa lista "exemplos":
+// e lidos daqui. Os dos outros desenhos (o calendário e as artes da Plataforma, a
+// extranet do Proprietario) ficam no fim do bloco de cada componente, numa lista "exemplos":
 // um por linha, 'igual nos dois idiomas' ou ['português', 'inglês'].
 
 // Os rótulos de dentro dos desenhos das fichas. Cada um é escrito em
@@ -43,25 +43,60 @@ module.exports = {
         'Complete PMS, channel manager, your own direct-booking website and financial management. All in one platform, built for every type of accommodation.'],
       ['botao', 'Conhecer os planos', 'See the plans'],
       ['botaoComo', 'Ver como funciona', 'See how it works'],
+    ],
+  },
 
-      // O mapa de reservas: nomes, datas e canais de exemplo
-      ...exemplos('mapa', [
-        ['Calendário', 'Calendar'],
-        ['Site próprio', 'Own website'], 'Airbnb', 'Booking',
-        // Os dias da semana, na ordem em que aparecem: o "S" é de segunda, de sexta e
-        // de sábado, e cada um tem a sua letra no inglês
-        ['S', 'M'], 'T', ['Q', 'W'], ['Q', 'T'], ['S', 'F'], ['S', 'S'], ['D', 'S'],
-        ['S', 'M'], ['Q', 'W'], ['Q', 'T'], ['S', 'F'],
-        ['Chalé 01', 'Chalet 01'], 'Nina', 'Ana', 'Pedro',
-        ['Chalé 02', 'Chalet 02'], 'Caio', 'Júlia', 'Rafael',
-        ['Suíte Jardim', 'Garden Suite'], 'Carla', 'Marina', 'Davi',
-        ['Cabana 01', 'Cabin 01'], 'Lia', 'Bruno', 'Helena',
-        ['Cabana 02', 'Cabin 02'], 'Lucas', 'Igor', 'Sofia',
-        ['Bangalô', 'Bungalow'], 'Teresa', 'Bia', 'Vitor',
-        ['Reserva direta', 'Direct booking'],
-        ['Chalé 02 · 3 noites', 'Chalet 02 · 3 nights'],
-        ['R$ 1.500 · sem comissão de OTA', 'R$ 1,500 · no OTA commission'],
-      ]),
+  Problema: {
+    secao: 'problema',
+    textos: [
+      ['tarja', 'O problema', 'The problem'],
+      ['titulo', 'Gerir no improviso', 'Running on improvisation is'],
+      ['grifo', 'cansa.', 'exhausting.'],
+      // Os dois lados do interruptor, que também são o nome dele para o leitor de tela
+      ['legenda.antes', 'No improviso', 'Improvising'],
+      ['legenda.depois', 'Com a Homio Stay', 'With Homio Stay'],
+
+      // As cinco situações, como o Aura as escreve
+      ['dores.0',
+        'Você ainda fecha o mês numa planilha que você mesmo não confia mais.',
+        'You still close the month on a spreadsheet you no longer trust.'],
+      ['dores.1',
+        'O hóspede pergunta disponibilidade pelo Instagram enquanto você está no meio do checkout de outro.',
+        'A guest asks about availability on Instagram while you’re mid-checkout with another.'],
+      ['dores.2',
+        'Você sabe que tem uma reserva duplicada em algum lugar. Ainda não sabe qual.',
+        'You know there’s a double-booking somewhere. You just don’t know which one yet.'],
+      ['dores.3',
+        'Seu sócio pergunta como foi o mês e você precisa de duas horas para montar a resposta.',
+        'Your partner asks how the month went and you need two hours to put together an answer.'],
+      ['dores.4',
+        'A equipe de limpeza precisa limpar dois quartos, mas você não sabe se já foi concluído ou não.',
+        'The cleaning team needs to clean two rooms, but you don’t know if it’s been done yet.'],
+
+      // A solução de cada situação: o nome da ferramenta e uma frase. O português é o
+      // do Aura, encurtado (as mesmas afirmações da Plataforma, das Reservas e das
+      // fichas); o inglês segue o que o Aura publica para essas frases
+      ['saidas.0.tarja', 'Gestão financeira', 'Financial management'],
+      ['saidas.0.texto', 'Receitas, despesas e repasses para proprietários em um só lugar.', 'Revenue, expenses and owner payouts in one place.'],
+      ['saidas.0.destaque', 'Sem planilha paralela.', 'No parallel spreadsheet.'],
+      ['saidas.1.tarja', 'Respostas automáticas com IA', 'AI-powered auto-replies'],
+      ['saidas.1.texto1', 'As mensagens dos hóspedes são', 'Guest messages are'],
+      ['saidas.1.destaque', 'respondidas de forma automática', 'answered automatically'],
+      ['saidas.1.texto2', ', e o motor de reservas do site é integrado ao calendário.', ', and the website’s booking engine is integrated with the calendar.'],
+      ['saidas.2.tarja', 'Calendário e channel manager', 'Calendar and channel manager'],
+      ['saidas.2.texto1', 'A ocupação de todas as unidades em um calendário. Com o channel manager,', 'Occupancy for every unit on one calendar. With the channel manager,'],
+      ['saidas.2.destaque', 'sincronização bidirecional', 'two-way sync'],
+      ['saidas.2.texto2', 'com Airbnb, Booking, Expedia e mais 40 canais.', 'with Airbnb, Booking, Expedia and 40+ channels.'],
+      ['saidas.3.tarja', 'Extranet do proprietário', 'Owner portal'],
+      ['saidas.3.texto1', 'Ocupação, receitas e repasses', 'Occupancy, revenue and payouts'],
+      ['saidas.3.destaque', 'em tempo real', 'in real time'],
+      ['saidas.3.texto2', ', sem depender de você montar relatório nenhum.', ', without you preparing a single report.'],
+      ['saidas.4.tarja', 'Housekeeping e manutenção', 'Housekeeping & maintenance'],
+      ['saidas.4.texto1', 'O sistema gera o resumo de quartos que devem ser limpos.', 'The system generates the summary of rooms to be cleaned.'],
+      ['saidas.4.destaque', 'Você acompanha tudo', 'You track everything'],
+      ['saidas.4.texto2', 'sem precisar ligar para ninguém.', 'without calling anyone.'],
+      ['fecho1', 'Cada uma dessas situações custa tempo, dinheiro e energia.', 'Every one of these situations costs time, money and energy.'],
+      ['fecho2', 'A Homio Stay foi desenvolvida por quem opera na prática.', 'Homio Stay was built by people who operate in practice.'],
     ],
   },
 
@@ -76,6 +111,12 @@ module.exports = {
         'Every module was designed to eliminate a task you do manually today.'],
       ['jornada.comeco', 'Reserva', 'Booking'],
       ['jornada.fim', 'Pós-estadia', 'Post-stay'],
+
+      ['canais.tarja', 'Calendário e channel manager', 'Calendar and channel manager'],
+      ['canais.titulo', 'Channel manager integrado', 'Integrated channel manager'],
+      ['canais.texto',
+        'Sincronização bidirecional com Airbnb, Booking, Expedia e mais 40 canais, via Channex. Módulo adicional de R$ 97 por mês, nos planos Core e Max.',
+        'Two-way sync with Airbnb, Booking, Expedia and 40+ channels, via Channex. An add-on module at R$ 97 per month, on the Core and Max plans.'],
 
       ['financeiro.tarja', 'Gestão financeira', 'Financial management'],
       ['financeiro.titulo', 'Todo o dinheiro que entra. Todo repasse que sai.', 'Every cent in. Every transfer out.'],
@@ -124,6 +165,25 @@ module.exports = {
       ['telas.financeiroTamanhos',
         'assets/telas/financeiro-720.webp 720w, assets/telas/financeiro-1200.webp 1200w',
         'assets/telas/financeiro-en-720.webp 720w, assets/telas/financeiro-en-1200.webp 1200w'],
+
+      // O calendário de reservas, ao lado do primeiro passo: nomes, datas e canais de exemplo
+      ...exemplos('mapa', [
+        ['Calendário', 'Calendar'],
+        ['Site próprio', 'Own website'], 'Airbnb', 'Booking',
+        // Os dias da semana, na ordem em que aparecem: o "S" é de segunda, de sexta e
+        // de sábado, e cada um tem a sua letra no inglês
+        ['S', 'M'], 'T', ['Q', 'W'], ['Q', 'T'], ['S', 'F'], ['S', 'S'], ['D', 'S'],
+        ['S', 'M'], ['Q', 'W'], ['Q', 'T'], ['S', 'F'],
+        ['Chalé 01', 'Chalet 01'], 'Nina', 'Ana', 'Pedro',
+        ['Chalé 02', 'Chalet 02'], 'Caio', 'Júlia', 'Rafael',
+        ['Suíte Jardim', 'Garden Suite'], 'Carla', 'Marina', 'Davi',
+        ['Cabana 01', 'Cabin 01'], 'Lia', 'Bruno', 'Helena',
+        ['Cabana 02', 'Cabin 02'], 'Lucas', 'Igor', 'Sofia',
+        ['Bangalô', 'Bungalow'], 'Teresa', 'Bia', 'Vitor',
+        ['Reserva direta', 'Direct booking'],
+        ['Chalé 02 · 3 noites', 'Chalet 02 · 3 nights'],
+        ['R$ 1.500 · sem comissão de OTA', 'R$ 1,500 · no OTA commission'],
+      ]),
 
       // As artes ao lado de cada frente: a tela do financeiro e os três desenhos
       ...exemplos('artes', [
@@ -183,49 +243,42 @@ module.exports = {
       ['conta.fecho', 'É mais vantajoso ter o seu próprio site.', 'Having your own website pays off.'],
       ['conta.link', 'Site próprio personalizado incluso no plano Max', 'Custom website included in the Max plan'],
 
-      ['extranet.tarja', 'Extranet do proprietário', 'Owner portal'],
-      ['extranet.titulo', 'Seu investidor acompanha tudo em tempo real.', 'Your investor stays informed in real time.'],
-      ['extranet.texto',
-        'Relatórios de ocupação, receitas, repasses e desempenho, acessíveis para o proprietário sem depender de você montar relatório nenhum.',
-        'Occupancy reports, revenue, payouts and performance, accessible to the owner without you preparing a single report.'],
-      ['extranet.itens.0', 'Acesso restrito', 'Restricted access'],
-      ['extranet.itens.1', 'Personalizado por propriedade', 'Per-property view'],
-      ['extranet.itens.2', 'Mobile', 'Mobile'],
-
-      ['canais.titulo', 'Channel manager integrado', 'Integrated channel manager'],
-      ['canais.texto',
-        'Sincronização bidirecional com Airbnb, Booking, Expedia e mais 40 canais, via Channex. Módulo adicional de R$ 97 por mês, nos planos Core e Max.',
-        'Two-way sync with Airbnb, Booking, Expedia and 40+ channels, via Channex. An add-on module at R$ 97 per month, on the Core and Max plans.'],
-      ['prazo.titulo', 'Operando em 48 horas', 'Up and running in 48 hours'],
-      ['prazo.texto',
-        'Com o onboarding assistido, a maioria das hospedagens está operando em 48 horas. Sem onboarding, o setup básico leva menos de 2 horas.',
-        'With assisted onboarding, most properties are operating within 48 hours. Without onboarding, basic setup takes less than 2 hours.'],
       ['site.titulo', 'Site próprio com motor de reservas', 'Your own website with a booking engine'],
       ['site.texto',
         'Motor de reservas integrado ao calendário, SEO nativo, domínio personalizado e layout responsivo.',
         'A booking engine integrated with the calendar, native SEO, custom domain and a responsive layout.'],
-      ['migracao.titulo', 'Migração feita por nós', 'Migration handled by us'],
-      ['migracao.texto',
-        'O onboarding inclui a importação do histórico de reservas, dos hóspedes e das configurações do sistema atual.',
-        'Onboarding includes importing the booking history, guests and settings from your current system.'],
-      ['suporte.titulo', 'Suporte em todos os planos', 'Support on every plan'],
-      ['suporte.texto',
-        'Chat e email em horário comercial para todos os planos. Suporte prioritário via WhatsApp para Core e Max.',
-        'Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.'],
-      ['contrato.titulo', 'Sem contrato de fidelidade', 'No lock\u2011in contract'],
-      ['contrato.texto',
-        'Você contrata mês a mês e pode cancelar a qualquer momento, sem multa.',
-        'Month-to-month subscription, cancel anytime, no penalties.'],
+      // A cena do site próprio: o botão dela
+      ...exemplos('artes', [['Reservar', 'Book']]),
+    ],
+  },
 
-      // O desenho da extranet e as cenas dos seis cartões
+  Proprietario: {
+    secao: 'proprietario',
+    textos: [
+      ['tarja', 'Extranet do proprietário', 'Owner portal'],
+      ['titulo', 'Seu investidor acompanha tudo em tempo real.', 'Your investor stays informed in real time.'],
+      ['texto',
+        'Relatórios de ocupação, receitas, repasses e desempenho, acessíveis para o proprietário sem depender de você montar relatório nenhum.',
+        'Occupancy reports, revenue, payouts and performance, accessible to the owner without you preparing a single report.'],
+      ['itens.0', 'Acesso restrito', 'Restricted access'],
+      ['itens.1', 'Personalizado por propriedade', 'Per-property view'],
+      ['itens.2', 'Mobile', 'Mobile'],
+
+      // A fala é a publicada pelo Aura, nos dois idiomas, palavra por palavra
+      ['depoimento.fala',
+        'Como investidor, eu precisava de visibilidade sem depender de relatório manual toda semana. A extranet da Aura me dá acesso em tempo real para ver ocupação, receita e repasses, de qualquer lugar, em qualquer hora.',
+        'As an investor, I needed visibility without relying on a manual report every week. Aura’s owner portal gives me real-time access to see occupancy, revenue and payouts, from anywhere, at any time.'],
+      ['depoimento.inicial', 'E', 'E'],
+      ['depoimento.nome', 'Eduardo Marianelli', 'Eduardo Marianelli'],
+      ['depoimento.cargo', 'Investidor', 'Investor'],
+      ['depoimento.empresa', 'Cabana Horizon, em Santa Teresa, ES', 'Cabana Horizon, in Santa Teresa, ES'],
+
+      // O que o investidor vê na extranet, na tela do celular
       ...exemplos('artes', [
-        // O que o investidor vê na extranet
         ['Chalé 02', 'Chalet 02'], ['Atualizado agora', 'Updated just now'],
         '80%', ['Ocupação', 'Occupancy'], ['24 de 30 noites', '24 of 30 nights'],
         ['Receita', 'Revenue'], ['R$ 12.000', 'R$ 12,000'],
         ['Repasse', 'Payout'], ['R$ 9.600', 'R$ 9,600'], ['Pago', 'Paid'],
-        // As cenas dos cartões: os canais e o botão do site próprio
-        'Airbnb', 'Booking', 'Expedia', ['Reservar', 'Book'],
       ]),
     ],
   },
@@ -233,55 +286,6 @@ module.exports = {
   Depoimento: {
     secao: 'depoimento',
     textos: [
-      ['tarja', 'O problema', 'The problem'],
-      ['titulo', 'Gerir no improviso', 'Running on improvisation is'],
-      ['grifo', 'cansa.', 'exhausting.'],
-      // A legenda de cima dos pares: o que é cada lado
-      ['legenda.antes', 'No improviso', 'Improvising'],
-      ['legenda.depois', 'Com a Homio Stay', 'With Homio Stay'],
-
-      // As cinco situações, como o Aura as escreve
-      ['dores.0',
-        'Você ainda fecha o mês numa planilha que você mesmo não confia mais.',
-        'You still close the month on a spreadsheet you no longer trust.'],
-      ['dores.1',
-        'O hóspede pergunta disponibilidade pelo Instagram enquanto você está no meio do checkout de outro.',
-        'A guest asks about availability on Instagram while you’re mid-checkout with another.'],
-      ['dores.2',
-        'Você sabe que tem uma reserva duplicada em algum lugar. Ainda não sabe qual.',
-        'You know there’s a double-booking somewhere. You just don’t know which one yet.'],
-      ['dores.3',
-        'Seu sócio pergunta como foi o mês e você precisa de duas horas para montar a resposta.',
-        'Your partner asks how the month went and you need two hours to put together an answer.'],
-      ['dores.4',
-        'A equipe de limpeza precisa limpar dois quartos, mas você não sabe se já foi concluído ou não.',
-        'The cleaning team needs to clean two rooms, but you don’t know if it’s been done yet.'],
-
-      // A solução de cada situação: o nome da ferramenta e uma frase. O português é o
-      // do Aura, encurtado (as mesmas afirmações da Plataforma, das Reservas e das
-      // fichas); o inglês segue o que o Aura publica para essas frases
-      ['saidas.0.tarja', 'Gestão financeira', 'Financial management'],
-      ['saidas.0.texto', 'Receitas, despesas e repasses para proprietários em um só lugar.', 'Revenue, expenses and owner payouts in one place.'],
-      ['saidas.0.destaque', 'Sem planilha paralela.', 'No parallel spreadsheet.'],
-      ['saidas.1.tarja', 'Respostas automáticas com IA', 'AI-powered auto-replies'],
-      ['saidas.1.texto1', 'As mensagens dos hóspedes são', 'Guest messages are'],
-      ['saidas.1.destaque', 'respondidas de forma automática', 'answered automatically'],
-      ['saidas.1.texto2', ', e o motor de reservas do site é integrado ao calendário.', ', and the website’s booking engine is integrated with the calendar.'],
-      ['saidas.2.tarja', 'Calendário e channel manager', 'Calendar and channel manager'],
-      ['saidas.2.texto1', 'A ocupação de todas as unidades em um calendário. Com o channel manager,', 'Occupancy for every unit on one calendar. With the channel manager,'],
-      ['saidas.2.destaque', 'sincronização bidirecional', 'two-way sync'],
-      ['saidas.2.texto2', 'com Airbnb, Booking, Expedia e mais 40 canais.', 'with Airbnb, Booking, Expedia and 40+ channels.'],
-      ['saidas.3.tarja', 'Extranet do proprietário', 'Owner portal'],
-      ['saidas.3.texto1', 'Ocupação, receitas e repasses', 'Occupancy, revenue and payouts'],
-      ['saidas.3.destaque', 'em tempo real', 'in real time'],
-      ['saidas.3.texto2', ', sem depender de você montar relatório nenhum.', ', without you preparing a single report.'],
-      ['saidas.4.tarja', 'Housekeeping e manutenção', 'Housekeeping & maintenance'],
-      ['saidas.4.texto1', 'O sistema gera o resumo de quartos que devem ser limpos.', 'The system generates the summary of rooms to be cleaned.'],
-      ['saidas.4.destaque', 'Você acompanha tudo', 'You track everything'],
-      ['saidas.4.texto2', 'sem precisar ligar para ninguém.', 'without calling anyone.'],
-      ['fecho1', 'Cada uma dessas situações custa tempo, dinheiro e energia.', 'Every one of these situations costs time, money and energy.'],
-      ['fecho2', 'A Homio Stay foi desenvolvida por quem opera na prática.', 'Homio Stay was built by people who operate in practice.'],
-
       // As falas são as publicadas pelo Aura, nos dois idiomas, palavra por palavra
       // (só o travessão do inglês virou vírgula). Dizem "Aura", o nome da época
       ['mudou', 'O que muda quando a operação tem sistema', 'What changes when operations have a system'],
@@ -293,19 +297,12 @@ module.exports = {
       ['depoimentos.0.cargo', 'Proprietário', 'Owner'],
       ['depoimentos.0.empresa', 'The Barn, em Santa Teresa, ES', 'The Barn, in Santa Teresa, ES'],
       ['depoimentos.1.fala',
-        'Como investidor, eu precisava de visibilidade sem depender de relatório manual toda semana. A extranet da Aura me dá acesso em tempo real para ver ocupação, receita e repasses, de qualquer lugar, em qualquer hora.',
-        'As an investor, I needed visibility without relying on a manual report every week. Aura’s owner portal gives me real-time access to see occupancy, revenue and payouts, from anywhere, at any time.'],
-      ['depoimentos.1.inicial', 'E', 'E'],
-      ['depoimentos.1.nome', 'Eduardo Marianelli', 'Eduardo Marianelli'],
-      ['depoimentos.1.cargo', 'Investidor', 'Investor'],
-      ['depoimentos.1.empresa', 'Cabana Horizon, em Santa Teresa, ES', 'Cabana Horizon, in Santa Teresa, ES'],
-      ['depoimentos.2.fala',
         'Gerenciar uma hospedagem envolve dezenas de detalhes simultâneos. A Aura centralizou tudo, reservas, financeiro, resumo de tarefas, em uma única tela. Minha operação ficou mais profissional e meu dia mais produtivo.',
         'Managing a hospitality property involves dozens of simultaneous details. Aura centralized everything, bookings, finances, task summaries, on a single screen. My operation became more professional and my day more productive.'],
-      ['depoimentos.2.inicial', 'J', 'J'],
-      ['depoimentos.2.nome', 'Julio Lira', 'Julio Lira'],
-      ['depoimentos.2.cargo', 'Gerente', 'Manager'],
-      ['depoimentos.2.empresa', 'Cabin Folk, em Pedra Azul, ES', 'Cabin Folk, in Pedra Azul, ES'],
+      ['depoimentos.1.inicial', 'J', 'J'],
+      ['depoimentos.1.nome', 'Julio Lira', 'Julio Lira'],
+      ['depoimentos.1.cargo', 'Gerente', 'Manager'],
+      ['depoimentos.1.empresa', 'Cabin Folk, em Pedra Azul, ES', 'Cabin Folk, in Pedra Azul, ES'],
     ],
   },
 
@@ -348,9 +345,6 @@ module.exports = {
       ['titulo', 'O que a Homio Stay põe na sua', 'What Homio Stay brings to your'],
       ['grifo', 'operação', 'operation'],
       ['rotulo', 'Ferramentas da Homio Stay', 'Homio Stay features'],
-      ['setas.rotulo', 'Passar as ferramentas', 'Browse the features'],
-      ['setas.anterior', 'Ferramenta anterior', 'Previous feature'],
-      ['setas.proxima', 'Próxima ferramenta', 'Next feature'],
 
       // A etiqueta de baixo de cada ficha: em qual plano a ferramenta entra
       ['plano', 'Plano', 'Plan'],
@@ -448,6 +442,24 @@ module.exports = {
       ['max.itens.3', 'Implantação de domínio existente', 'Existing domain setup'],
       ['max.itens.4', 'Comunicação automatizada com hóspedes', 'Automated guest communication'],
       ['max.itens.5', 'Respostas automáticas com IA', 'AI-powered auto-replies'],
+
+      // A faixa do que vem com qualquer plano
+      ['prazo.titulo', 'Operando em 48 horas', 'Up and running in 48 hours'],
+      ['prazo.texto',
+        'Com o onboarding assistido, a maioria das hospedagens está operando em 48 horas. Sem onboarding, o setup básico leva menos de 2 horas.',
+        'With assisted onboarding, most properties are operating within 48 hours. Without onboarding, basic setup takes less than 2 hours.'],
+      ['migracao.titulo', 'Migração feita por nós', 'Migration handled by us'],
+      ['migracao.texto',
+        'O onboarding inclui a importação do histórico de reservas, dos hóspedes e das configurações do sistema atual.',
+        'Onboarding includes importing the booking history, guests and settings from your current system.'],
+      ['suporte.titulo', 'Suporte em todos os planos', 'Support on every plan'],
+      ['suporte.texto',
+        'Chat e email em horário comercial para todos os planos. Suporte prioritário via WhatsApp para Core e Max.',
+        'Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.'],
+      ['contrato.titulo', 'Sem contrato de fidelidade', 'No lock\u2011in contract'],
+      ['contrato.texto',
+        'Você contrata mês a mês e pode cancelar a qualquer momento, sem multa.',
+        'Month-to-month subscription, cancel anytime, no penalties.'],
 
       ['onboarding.titulo', 'Onboarding assistido', 'Assisted onboarding'],
       ['onboarding.taxa', 'taxa única, opcional', 'one-time fee, optional'],

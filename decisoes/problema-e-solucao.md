@@ -1,5 +1,9 @@
 # O problema e a solução, um par por vez (24/12/2026)
 
+> **Versão 2 (29/12/2026).** Na versão 2 os cinco pares têm seção própria, `#problema`, com um interruptor no lugar
+> da legenda ([estrutura](estrutura-da-versao-2.md)). Os textos são os mesmos, e a
+> tabela deles, abaixo, continua valendo.
+
 **Pedido de revisão**, trazido pelo usuário em 24/12/2026 numa captura de conversa,
 sobre a seção "O problema" (`#depoimento`): "essa sessão aqui está confusa", "faz um
 problema e uma solução por vez, ao invés de fazer tudo ao mesmo tempo", "vai ficar mais

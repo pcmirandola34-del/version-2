@@ -52,8 +52,8 @@ async function gravar(arquivo, texto) {
 
 /* ── Gravar na página ────────────────────────────────────────────── */
 
-// Cada ficha tem um <svg class="desenho"> numa linha só, logo depois do <li>
-const DESENHO = /(<li class="ficha">\s*)<svg class="desenho"[^\n]*<\/svg>/g;
+// Cada ficha tem um <svg class="desenho"> numa linha só, no começo da parte que abre
+const DESENHO = /(<div class="ficha__aberta" id="ficha-\d+">\s*)<svg class="desenho"[^\n]*<\/svg>/g;
 
 const quantos = () => require('./fichas.cjs').desenhos().length;
 
@@ -85,7 +85,7 @@ function emIngles(svg) {
 // As folhas de estilo de que os desenhos precisam, na ordem em que o index.html as
 // liga. A do celular e do tablet (celular/celular.css) fica de fora: ela arruma os
 // blocos da página em tela estreita e não mexe no desenho de nenhuma ficha
-const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'css/secoes.css', 'interface/interface.css'];
 
 function paginaDaGaleria(largura, quais, soDesenhos) {
   const { desenhos } = require('./fichas.cjs');
@@ -95,7 +95,7 @@ function paginaDaGaleria(largura, quais, soDesenhos) {
     .replace(/<svg class="desenho"[^\n]*<\/svg>/, () => (INGLES ? emIngles(svg) : svg))
     .replace('<li class="ficha">', `<li class="ficha vista" data-n="${i + 1}">`))
     .filter((_, i) => !quais || quais.includes(i + 1))
-    .map((item) => (soDesenhos ? item.replace(/<h3>[\s\S]*<\/p>/, '') : item));
+    .map((item) => (soDesenhos ? item.replace(/<h3[\s\S]*?<\/h3>/, '').replace(/<p[\s\S]*<\/p>/, '') : item));
   return `<!DOCTYPE html>
 <html lang="pt-BR" class="js">
 <head>
@@ -109,8 +109,6 @@ ${FOLHAS.map((f) => `<link rel="stylesheet" href="${f}" />`).join('\n')}
   html, body { min-height: 0; height: auto; }
   body { display: block; padding: 32px; }
   .galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(${quais && !soDesenhos ? 1 : 3}, ${largura}px); gap: ${soDesenhos ? '24px' : '44px 34px'}; }
-  /* As medidas que a ficha recebe da .vitrine, para a moldura e o desenho saírem do tamanho da página */
-  .galeria { --ficha: ${largura}px; --ficha-moldura: clamp(12px, calc(var(--ficha) * 0.04 - 1px), 14px); }
   .galeria .ficha { display: block; grid-row: auto; }
   /* Tudo já à vista, sem esperar a entrada */
   .galeria * { transition: none !important; }

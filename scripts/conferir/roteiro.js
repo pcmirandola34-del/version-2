@@ -10,11 +10,11 @@
 //
 // Não se roda sozinho:  node scripts/conferir/conferir.cjs
 //
-// É o roteiro da landing da Homio Stay (topo, plataforma, reservas diretas,
-// depoimento, para quem, ferramentas, planos, dúvidas e agendar), com a prévia
-// do cabeçalho da Homio, que é o único menu. A ordem das chamadas importa: os
-// números da faixa de reservas ("+40", "48 h") só contam uma vez por carga, e
-// os dados são lidos antes de qualquer item mexer na conta.
+// É o roteiro da versão 2 da landing, "Um dia na hospedagem" (topo, problema, os
+// cinco passos do dia, reservas diretas, proprietário, quadro de chaves, depoimento,
+// para quem, planos, dúvidas e agendar), com a prévia do cabeçalho da Homio, que é o
+// único menu. A ordem das chamadas importa: os dados são lidos antes de qualquer item
+// mexer na conta. A maquete 3D tem uma prova só dela: scripts/tresd/provar.cjs.
 (() => {
   'use strict';
 
@@ -47,22 +47,21 @@
     frases: [
       ['15% de comissão', ['reservas']],
       ['(15%)', ['reservas']],
-      ['48 horas', ['reservas', 'duvidas']],
-      ['menos de 2 horas', ['reservas', 'duvidas']],
-      ['mais 40 canais', ['reservas', 'duvidas']],
-      ['Channex', ['reservas', 'duvidas']],
-      ['R$ 97 por mês', ['reservas', 'duvidas']],
+      ['48 horas', ['planos', 'duvidas']],
+      ['menos de 2 horas', ['planos', 'duvidas']],
+      ['mais 40 canais', ['problema', 'plataforma', 'duvidas']],
+      ['Channex', ['plataforma', 'duvidas']],
+      ['R$ 97 por mês', ['plataforma', 'duvidas']],
     ],
-    // Os números que contam do zero na faixa de reservas, como ficam no fim
-    // Os três depoimentos publicados no site do Aura. A fala é literal, palavra por
-    // palavra (cópia da seção #depoimento do index.html): eles dizem "Aura", o nome que o
-    // produto tinha quando falaram
+    // Os três depoimentos publicados no site do Aura, na ordem em que aparecem na página,
+    // cada um na seção do que ele comprova. A fala é literal, palavra por palavra: eles
+    // dizem "Aura", o nome que o produto tinha quando falaram
     depoimentos: [
-      { nome: 'Fabrício Decuzzi', cargo: 'Proprietário', hospedagem: 'The Barn', cidade: 'Santa Teresa, ES',
-        fala: 'Antes da Aura, eu dependia de planilha, WhatsApp e memória para gerir tudo. Hoje o sistema cuida da operação e eu cuido da experiência dos hóspedes, que é o que realmente importa para um negócio como o nosso.' },
-      { nome: 'Eduardo Marianelli', cargo: 'Investidor', hospedagem: 'Cabana Horizon', cidade: 'Santa Teresa, ES',
+      { secao: 'proprietario', nome: 'Eduardo Marianelli', cargo: 'Investidor', hospedagem: 'Cabana Horizon', cidade: 'Santa Teresa, ES',
         fala: 'Como investidor, eu precisava de visibilidade sem depender de relatório manual toda semana. A extranet da Aura me dá acesso em tempo real para ver ocupação, receita e repasses, de qualquer lugar, em qualquer hora.' },
-      { nome: 'Julio Lira', cargo: 'Gerente', hospedagem: 'Cabin Folk', cidade: 'Pedra Azul, ES',
+      { secao: 'depoimento', nome: 'Fabrício Decuzzi', cargo: 'Proprietário', hospedagem: 'The Barn', cidade: 'Santa Teresa, ES',
+        fala: 'Antes da Aura, eu dependia de planilha, WhatsApp e memória para gerir tudo. Hoje o sistema cuida da operação e eu cuido da experiência dos hóspedes, que é o que realmente importa para um negócio como o nosso.' },
+      { secao: 'depoimento', nome: 'Julio Lira', cargo: 'Gerente', hospedagem: 'Cabin Folk', cidade: 'Pedra Azul, ES',
         fala: 'Gerenciar uma hospedagem envolve dezenas de detalhes simultâneos. A Aura centralizou tudo, reservas, financeiro, resumo de tarefas, em uma única tela. Minha operação ficou mais profissional e meu dia mais produtivo.' },
     ],
     // As oito perguntas de #duvidas, na ordem
@@ -82,8 +81,9 @@
   };
 
   // As seções da página, na ordem (os id de main > section)
-  const SECOES = ['topo', 'plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
-  const FICHAS = 12; // ferramentas no carrossel de #resultados
+  const SECOES = ['topo', 'problema', 'plataforma', 'reservas', 'proprietario', 'resultados', 'depoimento', 'para-quem', 'planos', 'duvidas', 'agendar'];
+  const FICHAS = 12; // ferramentas no quadro de chaves de #resultados
+  const PASSOS = ['canais', 'mensagens', 'limpeza', 'tarifas', 'financeiro']; // os passos de "Um dia", na ordem
 
   /* O que não pode aparecer. No texto: tudo que está escrito no <body> e no
      <title>, também dentro dos desenhos. Nos atributos: classes, endereços, alt,
@@ -354,32 +354,6 @@
     return barra && q.width && q.height && c.visibility !== 'hidden' && opacidade(el) > 0 && q.top < alturaHeader() + 120 && q.bottom > 0;
   }).map((el) => el.className || el.tagName.toLowerCase());
 
-  // O mouse passando pelo topo, num ponto dado em fração da largura e da altura dele
-  function mouseNoTopo(fx, fy) {
-    const hero = $('.hero');
-    const c = hero.getBoundingClientRect();
-    const onde = { bubbles: true, clientX: c.left + c.width * fx, clientY: c.top + c.height * fy };
-    hero.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', ...onde }));
-    hero.dispatchEvent(new MouseEvent('mousemove', onde));
-  }
-  function mouseForaDoTopo() {
-    const hero = $('.hero');
-    hero.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-    hero.dispatchEvent(new MouseEvent('mouseleave'));
-  }
-  // As variáveis que o JavaScript escreve nos elementos do topo (--bx, --by e as
-  // que vierem): é por elas que o mapa.js inclina o mapa
-  function variaveisDoTopo() {
-    const lidas = {};
-    for (const el of [$('.hero'), ...$$('.hero *')]) {
-      if (!el.style) continue;
-      for (const p of el.style) {
-        if (p.startsWith('--') && p !== '--hero-rolagem') lidas[`${p} em ${nome(el).split(' ')[0]}`] = parseFloat(el.style.getPropertyValue(p)) || 0;
-      }
-    }
-    return lidas;
-  }
-
   // Uma dúvida: quanto da resposta está aberto, em px (a altura dela menos a da pergunta)
   const respostaAVista = (pergunta) => Math.round(pergunta.offsetHeight - pergunta.querySelector('summary').offsetHeight);
 
@@ -409,8 +383,7 @@
     return quantas;
   };
 
-  // Uma lista que desliza de lado (as fileiras da arte do celular, em
-  // celular/celular.css: as frentes, as situações do problema, os depoimentos e os
+  // Uma lista que desliza de lado (na arte do celular, em celular/celular.css, os
   // planos). Passa cartão por cartão, como o dedo faria, e diz o que viu:
   //   inteiros  quantos cartões cabem inteiros na tela ao chegar
   //   ponta     com a lista no começo, a ponta do cartão seguinte fica à vista
@@ -478,15 +451,10 @@
     (f.marcas === null ? 'SEM aba nem ponto para dizer onde se está' : `a aba ou o ponto acompanha em ${f.marcas} de ${f.total}`) +
     (f.cortados ? `, ${f.cortados} COM O PÉ CORTADO (o conteúdo passa da caixa do cartão)` : ', nenhum com o pé cortado'));
 
-  // Fichas do carrossel que cabem inteiras na tela
-  const fichasPorTela = () => {
-    const trilho = $('.fichas');
-    const ficha = $('.ficha');
-    if (!trilho || !ficha) return 0;
-    const cs = getComputedStyle(trilho);
-    const canto = parseFloat(cs.paddingLeft) || 0;
-    const vao = parseFloat(cs.columnGap) || 0;
-    return Math.floor(($('.fichas-janela').clientWidth - 2 * canto + vao + 2) / (ficha.getBoundingClientRect().width + vao));
+  // Quantas chaves o quadro das ferramentas tem na primeira fileira
+  const chavesPorLinha = () => {
+    const chaves = $$('.chave__botao').filter(exibido).map((b) => Math.round(b.getBoundingClientRect().top));
+    return chaves.filter((y) => Math.abs(y - chaves[0]) <= 2).length;
   };
 
   // O cartão de um plano, pelo nome dele
@@ -550,13 +518,13 @@
       if (repetidos.length) falhas.push(`id repetido: ${repetidos.map((id) => `#${id} (${ids[id]} vezes)`).join(', ')}`);
       // O problema e a solução: cinco pares, e nenhum problema sem a solução dele
       // (a situação, o nome da ferramenta e a frase, os três escritos no HTML)
-      const pares = $$('#depoimento .pares .par');
+      const pares = $$('#problema .pares .par');
       const PARTES = [['.par__dor', 'a situação'], ['.par__saida .tarja', 'o nome da ferramenta'], ['.par__saida .par__texto', 'a frase da solução']];
       const incompletos = pares.map((p, i) => {
         const faltam = PARTES.filter(([s]) => { const el = p.querySelector(s); return !el || !limpo(el.textContent); }).map(([, oQue]) => oQue);
         return faltam.length ? `o ${i + 1} está sem ${faltam.join(' e sem ')}` : '';
       }).filter(Boolean);
-      if (pares.length !== 5) falhas.push(`${pares.length} pares de problema e solução em #depoimento (o certo são 5)`);
+      if (pares.length !== 5) falhas.push(`${pares.length} pares de problema e solução em #problema (o certo são 5)`);
       if (incompletos.length) falhas.push(`par de problema e solução incompleto: ${incompletos.join('; ')}`);
       return r(!falhas.length, falhas.length ? falhas.join('; ')
         : `${ordem.length} seções na ordem (${ordem.join(', ')}); um h1 ("${limpo(h1[0].textContent)}"); cada seção com o título ligado; ${Object.keys(ids).length} ids, nenhum repetido; ${pares.length} pares de problema e solução, todos completos`);
@@ -613,9 +581,10 @@
         : `conta padrão: ${contaEscrita(conta)}; ${achadas.join('; ')}`);
     },
 
-    /* ── Dados reais: quem fala em cada depoimento (nome, cargo, hospedagem e cidade) ── */
+    /* ── Dados reais: quem fala em cada depoimento (nome, cargo, hospedagem e cidade) e
+       em qual seção: o do investidor fica com a extranet ── */
     dadosDepoimentos() {
-      const caixas = $$('#depoimento .depoimento');
+      const caixas = $$('main .depoimento');
       const faltas = [];
       const lidos = [];
       DADOS_DO_AURA.depoimentos.forEach((d, i) => {
@@ -623,27 +592,33 @@
         if (!caixa) { faltas.push(`não achei o depoimento de ${d.nome}`); return; }
         const t = textoDe(caixa);
         const fora = [d.cargo, d.hospedagem, d.cidade].filter((x) => !contem(t, x));
+        const secao = caixa.closest('section').id;
         if (fora.length) faltas.push(`com ${d.nome} falta ${fora.join(', ')}`);
+        else if (secao !== d.secao) faltas.push(`${d.nome} está em #${secao}, e não em #${d.secao}`);
         else if (caixas.indexOf(caixa) !== i) faltas.push(`${d.nome} está na posição ${caixas.indexOf(caixa) + 1}, e não na ${i + 1}`);
-        else lidos.push(`${d.nome}, ${d.cargo}, ${d.hospedagem}, em ${d.cidade}`);
+        else lidos.push(`${d.nome}, ${d.cargo}, ${d.hospedagem}, em ${d.cidade} (#${secao})`);
       });
       if (caixas.length !== DADOS_DO_AURA.depoimentos.length) faltas.push(`${caixas.length} depoimentos na página (o certo são ${DADOS_DO_AURA.depoimentos.length})`);
       return r(!faltas.length, faltas.length ? 'FALTA: ' + faltas.join('; ') : lidos.join('; '));
     },
 
-    /* ── Depoimentos literais: cada fala igual, palavra por palavra, à guardada aqui ── */
+    /* ── Depoimentos literais: a fala de cada pessoa igual, palavra por palavra, à guardada
+       aqui. É lida dentro do depoimento de quem assina: fala trocada de dono também acusa ── */
     depoimentosLiterais() {
-      const falas = $$('#depoimento .depoimento__fala, #depoimento blockquote').filter((el, i, todos) => !todos.some((o) => o !== el && o.contains(el)))
-        .map((el) => limpo(el.textContent));
+      const caixas = $$('main .depoimento');
+      const falas = [];
       const diferentes = [];
-      DADOS_DO_AURA.depoimentos.forEach((d, i) => {
-        const fala = falas[i] || '';
+      DADOS_DO_AURA.depoimentos.forEach((d) => {
+        const caixa = caixas.find((c) => contem(textoDe($('.depoimento__quem', c) || c), d.nome));
+        const fala = caixa && $('blockquote', caixa) ? limpo($('blockquote', caixa).textContent) : '';
+        if (fala) falas.push(fala);
         if (fala === limpo(d.fala)) return;
         let p = 0;
         while (p < fala.length && fala[p] === d.fala[p]) p++;
         diferentes.push(`a de ${d.nome} ${fala ? `muda a partir de "${fala.slice(Math.max(0, p - 12), p + 28)}" (o certo: "${d.fala.slice(Math.max(0, p - 12), p + 28)}")` : 'não está na página'}`);
       });
-      if (falas.length !== DADOS_DO_AURA.depoimentos.length) diferentes.push(`${falas.length} falas na página`);
+      const todas = $$('main blockquote').length;
+      if (todas !== DADOS_DO_AURA.depoimentos.length) diferentes.push(`${todas} falas na página`);
       return r(!diferentes.length, diferentes.length ? 'DIFERENTE: ' + diferentes.join('; ')
         : `as ${falas.length} falas saem palavra por palavra (${falas.map((f) => f.split(' ').length + ' palavras').join(', ')})`);
     },
@@ -741,37 +716,34 @@
         : `os dois botões (barra e menu do celular) levam a ${CERTO}, a página em inglês daqui, na mesma aba`);
     },
 
-    /* ── Topo: o texto entra em sequência e o mapa de reservas se monta; no fim, tudo opaco ── */
+    /* ── Topo: o texto entra em sequência, e a pousada fica embaixo dele. Ela é uma imagem
+       até o 3D chegar: uma das duas tem de estar à vista (e nunca nenhuma) ── */
     async topo() {
       await pronto();
       const entrada = await fimDaEntrada();
       const blocos = $$('.hero .titulo__linha, .hero__sub, .hero__acoes');
       const apagados = blocos.filter((el) => opacidadeReal(el) < 0.99).length;
       const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-      const mapa = $('.mapa');
-      const vazio = !mapa || !mapa.children.length;
-      const mapaOk = exibido(mapa) && opacidadeReal(mapa) >= 0.99;
-      // Letra do mapa que ficou apagada (um rótulo esmaecido de propósito passa: o limite é 0,4)
-      const letras = mapa ? $$('*', mapa).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length) : [];
-      const letrasApagadas = letras.filter((el) => opacidadeReal(el) < 0.4).length;
-      let detalhe = `${blocos.length - apagados} de ${blocos.length} blocos do texto opacos; título em ${linhas.join(' + ')} linha(s); a entrada acabou em ${fmt(entrada.ms / 1000, 1)} s${entrada.sobraram ? ` (${entrada.sobraram} animações AINDA ANDANDO)` : ''}`;
-      let ok = blocos.length >= 4 && !apagados && !entrada.sobraram;
-      const deitado = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
-      if (vazio) {
-        detalhe += '; o mapa de reservas (.mapa) ainda está vazio';
-      } else {
-        detalhe += `; mapa de reservas à vista e opaco: ${simNao(mapaOk)}, com ${letras.length - letrasApagadas} de ${letras.length} rótulos acesos`;
-        ok = ok && mapaOk && !letrasApagadas;
-        if (innerWidth <= 960 && !deitado && mapaOk) {
-          // Tela estreita: o mapa vem embaixo do texto, sem sair do topo
-          const fimTexto = $('.hero__acoes').getBoundingClientRect().bottom;
-          const caixa = mapa.getBoundingClientRect();
-          const embaixo = caixa.top >= fimTexto - 1 && caixa.bottom <= $('.hero').getBoundingClientRect().bottom + 1;
-          detalhe += `; mapa embaixo do texto e dentro do topo: ${simNao(embaixo)}`;
-          ok = ok && embaixo;
-        }
-      }
-      return r(ok, detalhe, ok && vazio);
+      const palco = $('.palco--topo');
+      const foto = palco && $('.palco__foto img', palco);
+      if (!foto) return r(false, 'não achei a imagem da pousada (.palco--topo .palco__foto img)');
+      await ate(() => foto.complete, 4000);
+      const temFoto = foto.complete && foto.naturalWidth > 0;
+      const mostra = () => {
+        const tela = $('.palco__tela', palco);
+        if (tela && opacidadeReal(tela) >= 0.99) return 'o 3D';
+        return temFoto && opacidadeReal(foto) >= 0.99 ? 'a imagem' : '';
+      };
+      await ate(() => mostra(), 4000);
+      const oQue = mostra();
+      // A maquete vem embaixo do texto, vai de um lado ao outro e não sai do topo
+      const caixa = palco.getBoundingClientRect();
+      const hero = $('.hero').getBoundingClientRect();
+      const naTela = Math.min(caixa.bottom, hero.bottom, innerHeight) - Math.max(caixa.top, $('.hero__acoes').getBoundingClientRect().bottom);
+      const largo = caixa.width >= innerWidth * 0.95;
+      const ok = blocos.length >= 4 && !apagados && !entrada.sobraram && temFoto && !!oQue && largo && naTela >= innerHeight * 0.2;
+      return r(ok, `${blocos.length - apagados} de ${blocos.length} blocos do texto opacos; título em ${linhas.join(' + ')} linha(s); a entrada acabou em ${fmt(entrada.ms / 1000, 1)} s${entrada.sobraram ? ` (${entrada.sobraram} animações AINDA ANDANDO)` : ''}; ` +
+        `a imagem da pousada carregou: ${simNao(temFoto)}; à vista: ${oQue || 'NADA'}; de ponta a ponta: ${simNao(largo)}; na primeira tela, embaixo dos botões, aparecem ${Math.round(naTela)} px dela (mínimo ${Math.round(innerHeight * 0.2)})`);
     },
 
     /* ── Primeira tela: título e botões cabem sem rolar ── */
@@ -790,42 +762,26 @@
       return r(ok, `janela de ${innerWidth} × ${innerHeight} px: título de ${Math.round(titulo.top)} a ${Math.round(titulo.bottom)} px (o cabeçalho acaba em ${Math.round(teto)}); os ${botoes.length} botões acabam em ${Math.round(fimBotoes)} px; tudo dentro da primeira tela: ${simNao(ok)}`);
     },
 
-    /* ── O calendário: letra nítida (sem 3D nem camada movida) e a reserva apontada acende com o canal dela ── */
+    /* ── O calendário do primeiro passo: letra nítida (nada movido nem ampliado em volta
+       dela), a reserva apontada acende com o canal dela, e um canal acende por vez ── */
     async mapa() {
       await pronto();
       const mapa = $('.mapa');
-      if (!exibido(mapa)) return r(true, 'sem o calendário nesta tela: não se aplica');
-      await rolarAte(0, 1);
-      await esperar(3000);
-      // A letra é desenhada como a do texto fixo só se nada em volta dela a move ou amplia
+      if (!mapa) return r(false, 'não achei o calendário (.mapa)');
+      await lerBloco(mapa.closest('.frente'));
+      mapa.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await assentarBloco(mapa.closest('.frente'));
       const letras = $$('*', mapa).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length);
-      // (o scale(0.5) do .mapa__inclina passa: é a metade do desenho em dobro)
-      const vistos = () => {
+      const apagadas = letras.filter((el) => opacidadeReal(el) < 0.4).length;
       const movidos = new Set();
       letras.forEach((letra) => {
         for (let el = letra; el && el !== mapa.parentElement; el = el.parentElement) {
           const s = getComputedStyle(el);
-          if (['transform', 'translate', 'rotate', 'scale', 'perspective', 'filter'].some((p) => s[p] !== 'none' && !(p === 'transform' && el.matches('.mapa__inclina') && s[p] === 'matrix(0.5, 0, 0, 0.5, 0, 0)'))) movidos.add(nome(el));
+          if (['transform', 'translate', 'rotate', 'scale', 'perspective', 'filter'].some((p) => s[p] !== 'none' && !/^1( 1)*$/.test(s[p]))) movidos.add(nome(el));
         }
       });
-      return movidos;
-      };
-      // Em repouso, nada em 3D; com o mouse no canto do topo, inclina; fora, volta ao repouso
-      let inclinou = 'não se aplica (sem mouse)';
-      let inclinaOk = true;
-      if (comMouse()) {
-        mouseNoTopo(0.9, 0.2);
-        await esperar(1400);
-        const giro = $('.mapa__inclina').style.transform;
-        const foi = mapa.classList.contains('mapa--inclina') && parseFloat((/rotateY\(([-\d.]+)/.exec(giro) || [])[1]) > 7;
-        mouseForaDoTopo();
-        await ate(() => !mapa.classList.contains('mapa--inclina'), 6000);
-        const voltou = !mapa.classList.contains('mapa--inclina');
-        inclinaOk = foi && voltou;
-        inclinou = `${simNao(foi)}; com o mouse fora, volta a ficar de frente: ${simNao(voltou)}`;
-      }
-      const movidos = vistos();
       const menor = Math.min(...letras.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      const alterna = await ate(() => /mapa--vez-/.test(mapa.className), 6000);
       const grade = $('.mapa__grade');
       const errados = [];
       const reservas = $$('.mapa__reserva');
@@ -838,8 +794,8 @@
       }
       grade.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
       const largou = !$('.mapa__reserva--acesa') && !$('.mapa__canal--aceso');
-      return r(inclinaOk && !movidos.size && menor >= 12 && reservas.length > 0 && !errados.length && largou,
-        `${letras.length} textos, o menor com ${fmt(menor, 1)} px (mínimo 12); inclina com o mouse: ${inclinou}; em repouso, em 3D, movidos ou ampliados: ${[...movidos].join(', ') || 'nenhum'}; ` +
+      return r(!apagadas && !movidos.size && menor >= 12 && alterna && reservas.length > 0 && !errados.length && largou,
+        `${letras.length} textos, ${apagadas} apagados, o menor com ${fmt(menor, 1)} px (mínimo 12); movidos ou ampliados: ${[...movidos].join(', ') || 'nenhum'}; sozinho, acende um canal por vez: ${simNao(alterna)}; ` +
         `${reservas.length - errados.length} de ${reservas.length} reservas acendem só elas e o canal delas${errados.length ? ` (erradas: ${errados.join(', ')})` : ''}; com o mouse fora, tudo apaga: ${simNao(largou)}`);
     },
 
@@ -847,7 +803,7 @@
     // (--cabecalho), e o botão de voltar ao topo aparece com o anel de leitura
     async cabecalho() {
       await pronto();
-      // Uma tela abaixo do alto: já sobre a Plataforma
+      // Uma tela abaixo do alto: já sobre o problema
       await rolarAte(innerHeight);
       await esperar(900);
       const c = $('.cabecalho').getBoundingClientRect();
@@ -858,25 +814,50 @@
       return r(barra && anel, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; botão de voltar ao topo à vista, com o anel em ${fmt(lido * 100, 0)}% lido: ${simNao(anel)}`);
     },
 
-    /* ── Plataforma: as quatro frentes aparecem, cada uma com o desenho dela. No
-       celular (até 640 px) elas são cartões que deslizam de lado, com uma aba para
-       cada uma: a conferência passa pelos quatro antes de contar ── */
+    /* ── "Um dia na hospedagem": os cinco passos aparecem, cada um com o desenho dele; ao
+       ler cada um, a seção marca a hora certa (data-hora), a imagem é a daquele passo e a
+       maquete continua presa na tela, sem cobrir o texto ── */
     async plataforma() {
       await pronto();
-      const frentes = $$('.frentes > .frente');
-      await lerBloco($('#plataforma'));
-      const fila = await percorrerFileira($('.frentes'));
-      await assentarBloco($('#plataforma'));
-      const acesas = frentes.filter((f) => f.classList.contains('visivel') && opacidadeReal(f) >= 0.99).length;
-      const vazias = frentes.filter((f) => { const a = f.querySelector('.frente__arte'); return !a || !a.children.length; }).length;
-      const fotos = $$('#plataforma img');
-      const t0 = performance.now();
-      while (fotos.some((i) => !i.complete) && performance.now() - t0 < 4000) await esperar(100);
-      const quebradas = fotos.filter((i) => !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src'));
-      const titulos = frentes.filter((f) => f.querySelector('h3') && limpo(f.querySelector('h3').textContent)).length;
-      const ok = frentes.length === 4 && acesas === 4 && titulos === 4 && !quebradas.length && fila.ok;
-      return r(ok, `${acesas} de ${frentes.length} frentes à vista (esperado 4), ${titulos} com título; ${fotos.length} imagem(ns)${quebradas.length ? ', QUEBRADA: ' + quebradas.join(', ') : ', todas carregadas'}` +
-        (vazias ? `; ${vazias} frente(s) ainda sem desenho` : '; as quatro com desenho') + ditoDaFileira(fila, 'as frentes'), ok && vazias > 0);
+      const dia = $('.dia');
+      const frentes = $$('.dia__passos > .frente');
+      const quadroFixo = $('.dia__quadro');
+      if (!dia || !quadroFixo || !frentes.length) return r(false, 'não achei "Um dia" (.dia, .dia__quadro e .dia__passos > .frente)');
+      const ordem = frentes.map((f) => f.dataset.passo).join(', ');
+      const erradas = [];
+      const semImagem = [];
+      const foraDaTela = [];
+      const cobertas = [];
+      let acesas = 0;
+      for (const f of frentes) {
+        await lerBloco(f);
+        await assentarBloco(f);
+        // O título do passo na linha de leitura
+        const titulo = $('h3', f);
+        const emCima = quadroFixo.getBoundingClientRect().width > dia.clientWidth * 0.8;
+        const linha = () => (emCima ? (quadroFixo.getBoundingClientRect().bottom + innerHeight) / 2 : innerHeight * 0.4);
+        await rolarAte(scrollY + titulo.getBoundingClientRect().top - linha(), 8, 30);
+        await ate(() => dia.dataset.hora === f.dataset.passo, 2000);
+        const qual = f.dataset.passo;
+        if (dia.dataset.hora !== qual) erradas.push(`em ${qual}, ${dia.dataset.hora || 'nenhuma'}`);
+        const fotos = $$('.dia__foto').filter(exibido);
+        const img = fotos.length === 1 && fotos[0].classList.contains(`dia__foto--${qual}`) ? $('img', fotos[0]) : null;
+        if (img) await ate(() => img.complete && img.naturalWidth > 0, 4000);
+        if (!img || !img.naturalWidth) semImagem.push(qual);
+        const q = quadroFixo.getBoundingClientRect();
+        if (q.top < -1 || q.bottom > innerHeight + 1 || q.height < 150) foraDaTela.push(`${qual} (de ${Math.round(q.top)} a ${Math.round(q.bottom)} px)`);
+        const h = titulo.getBoundingClientRect();
+        if (h.top < q.bottom && h.bottom > q.top && h.left < q.right && h.right > q.left) cobertas.push(qual);
+        if (f.classList.contains('visivel') && opacidadeReal(f) >= 0.99) acesas++;
+      }
+      const vazias = frentes.filter((f) => { const a = $('.frente__arte', f); return !a || !a.children.length; }).length;
+      const titulos = frentes.filter((f) => $('h3', f) && limpo($('h3', f).textContent)).length;
+      const telas = $$('.dia__passos img');
+      await ate(() => telas.every((i) => i.complete), 4000);
+      const quebradas = telas.filter((i) => !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src'));
+      const ok = ordem === PASSOS.join(', ') && acesas === 5 && titulos === 5 && !vazias && !erradas.length && !semImagem.length && !foraDaTela.length && !cobertas.length && !quebradas.length;
+      return r(ok, `${acesas} de ${frentes.length} passos à vista (esperado 5: ${PASSOS.join(', ')}), ${titulos} com título, ${frentes.length - vazias} com desenho; a hora do dia acompanha a leitura: ${erradas.length ? 'NÃO, ' + erradas.join('; ') : 'sim, nos cinco'}; ` +
+        `a imagem é a do passo: ${semImagem.length ? 'NÃO em ' + semImagem.join(', ') : 'sim, nos cinco'}; a maquete fica inteira na tela: ${foraDaTela.length ? 'NÃO em ' + foraDaTela.join(', ') : 'sim'}; cobre o título: ${cobertas.length ? 'SIM em ' + cobertas.join(', ') : 'não'}${quebradas.length ? '; imagem QUEBRADA: ' + quebradas.join(', ') : ''}`);
     },
 
     /* ── A conta: o controle muda a diária, e os três valores acompanham ── */
@@ -914,73 +895,107 @@
         `barras de ${barrasAntes.join(' e ')} px foram a ${barrasDepois.join(' e ')} px; o controle diz "${valorDito || '(sem aria-valuetext)'}"; de volta a 1000: ${contaEscrita(volta)}${voltou ? '' : ' (ERRADO)'}; o balanço do botão ${convidava && parou ? 'parou no primeiro uso' : 'NÃO parou no primeiro uso, ou já chegou parado'}`);
     },
 
-    /* ── Reservas diretas: a extranet e os seis cartões, cada um com o sinal dele ── */
-    async reservas() {
+    /* ── As cenas desenhadas (o site próprio e as quatro garantias dos planos): todas com
+       desenho, andam com elas à vista e param com elas fora da tela ── */
+    async cenas() {
       await pronto();
-      await lerBloco($('#reservas'));
-      await assentarBloco($('#reservas'));
-      const cartoes = $$('#reservas .difs--grade .dif');
-      // No celular (até 640 px de largura) os seis ficam numa grade de duas colunas, todos
-      // à vista (celular/celular.css). Se um dia voltarem a deslizar de lado, como em
-      // 25/12/2026 de manhã, a conferência passa por eles antes de contar
-      const fila = await percorrerFileira($('#reservas .difs--grade'));
-      const acesos = cartoes.filter((c) => c.classList.contains('visivel') && opacidadeReal(c) >= 0.99).length;
-      const semSinal = cartoes.filter((c) => { const s = c.querySelector('.cena svg'); return !s || !s.children.length; }).length;
-      // As cenas andam com os cartões à vista e param com eles fora da tela
-      const andam = () => cartoes.filter((c) => document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.target && c.contains(a.effect.target) && a.effect.target.closest('.cena'))).length;
-      const aVistaAgora = () => cartoes.filter((c) => { const q = c.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight && q.right > 0 && q.left < innerWidth; }).length;
-      cartoes[0].scrollIntoView({ block: 'center', behavior: 'instant' });
-      await esperar(1200);
-      const andando = andam();
-      const naTela = aVistaAgora();
+      const cenas = $$('main .cena');
+      if (cenas.length !== 5) return r(false, `${cenas.length} cenas desenhadas (o certo são 5: a do site próprio e as quatro garantias)`);
+      const vazias = cenas.filter((c) => { const s = $('svg', c); return !s || !s.children.length; }).length;
+      const andam = () => cenas.filter((c) => document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.target && c.contains(a.effect.target))).length;
+      const paradas = [];
+      let apagadas = 0;
+      for (const c of cenas) {
+        c.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await esperar(1200);
+        if (opacidadeReal(c) < 0.99) await ate(() => opacidadeReal(c) >= 0.99, 4000);
+        if (opacidadeReal(c) < 0.99) apagadas++;
+        if (!document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.target && c.contains(a.effect.target))) paradas.push(c.className.replace(/.*cena--/, ''));
+      }
       scrollTo({ top: 0, behavior: 'instant' });
       await esperar(900);
       const longe = andam();
-      const extranet = $('#reservas .extranet');
-      const extranetVazia = !extranet || !extranet.children.length;
-      const porLinha = colunas('#reservas .difs--grade');
-      const ok = cartoes.length === 6 && acesos === 6 && !semSinal && andando >= naTela && naTela > 0 && !longe && fila.ok;
-      const falta = [semSinal ? `${semSinal} cartão(ões) sem cena` : '', extranetVazia ? 'o desenho da extranet ainda está vazio' : ''].filter(Boolean);
-      return r(ok, `${acesos} de ${cartoes.length} cartões à vista (esperado 6), ${porLinha} por linha; com ${naTela} na tela, ${andando} cenas andando, e ${longe} com a seção longe${ditoDaFileira(fila, 'os cartões')}${falta.length ? '; ' + falta.join('; ') : '; todos com cena, e a extranet com desenho'}`, ok && falta.length > 0);
+      return r(!vazias && !paradas.length && !apagadas && !longe, `${cenas.length} cenas, ${vazias} vazias, ${apagadas} apagadas; à vista, paradas: ${paradas.join(', ') || 'nenhuma'}; com elas longe, andando: ${longe}`);
     },
 
-    /* ── O problema e a solução: cinco pares (a situação e a ferramenta que a resolve),
-       um por linha, o fecho e os três depoimentos, tudo à vista. No celular (até
-       640 px) os pares e os depoimentos são cartões que deslizam de lado, com pontos:
-       a conferência passa por todos antes de contar ── */
+    /* ── O proprietário: a extranet no celular desenhado e, ao lado, quem a usa ── */
+    async proprietario() {
+      await pronto();
+      const secao = $('#proprietario');
+      await lerBloco(secao);
+      await assentarBloco(secao);
+      const celular = $('.celular', secao);
+      const extranet = $('.extranet', secao);
+      const fala = $('.depoimento', secao);
+      const aVista = (el) => exibido(el) && opacidadeReal(el) >= 0.99;
+      const quadros = $$('.extranet__quadro', secao);
+      const acesos = quadros.filter(aVista).length;
+      const cabe = celular && extranet.getBoundingClientRect().width > 150 && $$('*', extranet).filter((el) => el.textContent.trim()).every((el) => el.scrollWidth <= el.clientWidth + 1 || getComputedStyle(el).display === 'inline');
+      const ok = aVista(celular) && acesos === 3 && cabe && aVista(fala);
+      return r(ok, `o celular à vista: ${simNao(aVista(celular))}; ${acesos} de ${quadros.length} quadros da extranet acesos (esperado 3), sem texto cortado: ${simNao(cabe)}; o depoimento do investidor à vista: ${simNao(aVista(fala))}`);
+    },
+
+    /* ── O problema: cinco pares (a situação e a ferramenta que a resolve) e o interruptor.
+       A seção chega apagada e se acende sozinha; daí em diante quem manda é a pessoa ── */
+    async problema() {
+      await pronto();
+      const secao = $('#problema');
+      const botao = $('.interruptor__botao');
+      if (!secao || !botao) return r(false, 'não achei #problema ou o interruptor (.interruptor__botao)');
+      const pares = $$('.par', secao);
+      const saidas = () => pares.map((p) => $('.par__saida', p)).filter((s) => s && opacidadeReal(s) >= 0.99).length;
+      const ligado = () => botao.getAttribute('aria-checked') === 'true';
+      const comecouApagado = !ligado() && saidas() === 0;
+      await rolarAte(topo($('.problema__palco')) - innerHeight * 0.35);
+      const acendeu = await ate(() => ligado(), 9000);
+      await lerBloco(secao);
+      await assentarBloco(secao);
+      await ate(() => saidas() === 5, 3000);
+      const acesas = saidas();
+      const fotos = $$('.problema__foto img');
+      await ate(() => fotos.every((i) => i.complete), 4000);
+      const comFoto = fotos.length === 2 && fotos.every((i) => i.naturalWidth > 0);
+      // A situação vem antes da solução dela: ao lado no computador, em cima no tablet e no celular
+      const deitado = matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px)').matches;
+      const aoLado = innerWidth > 960;
+      const naOrdem = pares.filter((p) => {
+        const a = $('.par__dor', p).getBoundingClientRect();
+        const b = $('.par__saida', p).getBoundingClientRect();
+        return aoLado ? a.right <= b.left + 1 && a.top < b.bottom && b.top < a.bottom : a.bottom <= b.top + 1;
+      }).length;
+      // A pessoa apaga e acende. As situações nunca somem, e o nome do botão é o do lado aceso
+      botao.click();
+      await ate(() => saidas() === 0 && pares.every((p) => opacidadeReal($('.par__saida', p)) < 0.02), 3000);
+      const apagou = !ligado() && saidas() === 0;
+      const situacoes = pares.filter((p) => opacidadeReal($('.par__dor', p)) >= 0.99).length;
+      const palco = $('.problema__foto--com');
+      const escura = await ate(() => opacidade(palco) < 0.05, 3000);
+      await esperar(2600); // mexeu: não volta a acender sozinha
+      const respeitou = !ligado();
+      $('.interruptor__lado--com').click();
+      await ate(() => saidas() === 5 && opacidade(palco) > 0.99, 3000);
+      const voltou = ligado() && saidas() === 5 && opacidade(palco) > 0.99;
+      const nomeado = botao.getAttribute('role') === 'switch' && !!limpo((document.getElementById(botao.getAttribute('aria-labelledby')) || { textContent: '' }).textContent);
+      const alvo = Math.min(botao.offsetWidth, botao.offsetHeight);
+      const fecho = $('.pares__fecho', secao);
+      const fechoOk = !!fecho && opacidadeReal(fecho) >= 0.99;
+      const ok = pares.length === 5 && comecouApagado && acendeu && acesas === 5 && naOrdem === 5 && comFoto && apagou && situacoes === 5 && escura && respeitou && voltou && nomeado && fechoOk;
+      return r(ok, `chega apagada: ${simNao(comecouApagado)}, e se acende sozinha: ${simNao(acendeu)}; ${acesas} de ${pares.length} soluções à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'}${deitado ? ' (celular deitado)' : ''}; ` +
+        `o interruptor apaga as soluções e a pousada: ${simNao(apagou && escura)}, sem sumir com as situações (${situacoes} de 5), não se acende contra a vontade: ${simNao(respeitou)}; tocar em "Com a Homio Stay" acende tudo: ${simNao(voltou)}; é um interruptor com nome para o leitor de tela: ${simNao(nomeado)}, com ${alvo} px no menor lado; as duas imagens carregaram: ${simNao(comFoto)}; o fecho à vista: ${simNao(fechoOk)}`);
+    },
+
+    /* ── Os dois depoimentos da página aberta: um grande e um menor ── */
     async depoimento() {
       await pronto();
       await lerBloco($('#depoimento'));
-      const filaPares = await percorrerFileira($('#depoimento .pares'));
-      const filaFalas = await percorrerFileira($('#depoimento .depoimentos'));
       await assentarBloco($('#depoimento'));
-      const pares = $$('#depoimento .pares .par');
-      const partes = pares.map((p) => ({ dor: p.querySelector('.par__dor'), saida: p.querySelector('.par__saida') }));
       const caixas = $$('#depoimento .depoimento');
-      const aVista = (lista) => lista.filter((el) => el.getClientRects().length && opacidadeReal(el) >= 0.99).length;
-      // Par completo: a situação e a solução escritas e à vista (a solução chega um
-      // instante depois da situação), e a solução com o nome da ferramenta
-      const completos = partes.filter(({ dor, saida }) => dor && saida && limpo(dor.textContent) && limpo(saida.textContent)
-        && aVista([dor, saida]) === 2 && saida.querySelector('.tarja')).length;
-      // A situação vem antes da solução dela: ao lado no computador (e no celular
-      // deitado largo), em cima no tablet e no celular
-      const deitado = matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px)').matches;
-      const aoLado = innerWidth > 960 || deitado;
-      const naOrdem = partes.filter(({ dor, saida }) => {
-        if (!dor || !saida) return false;
-        const a = dor.getBoundingClientRect();
-        const b = saida.getBoundingClientRect();
-        return aoLado ? a.right <= b.left + 1 && a.top < b.bottom && b.top < a.bottom : a.bottom <= b.top + 1;
-      }).length;
-      const fecho = $('#depoimento .pares__fecho');
-      const fechoOk = !!fecho && opacidadeReal(fecho) >= 0.99;
-      const porLinha = colunas('#depoimento .depoimentos');
-      const esperadas = innerWidth > 960 ? 3 : 1;
-      // Deslizando de lado, os três ficam na mesma linha de propósito: aí vale o que a fileira diz
-      const arranjoOk = filaFalas.desliza ? filaFalas.ok : porLinha === esperadas;
-      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && arranjoOk && filaPares.ok;
-      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução${ditoDaFileira(filaPares, 'os pares')}; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3)` +
-        (filaFalas.desliza ? ditoDaFileira(filaFalas, 'os depoimentos') : `, ${porLinha} por linha (esperado ${esperadas})`));
+      const acesos = caixas.filter((el) => exibido(el) && opacidadeReal(el) >= 0.99).length;
+      const porLinha = colunas('#depoimento .falas__grade');
+      const esperadas = innerWidth > 960 ? 2 : 1;
+      const letra = caixas.map((c) => parseFloat(getComputedStyle($('blockquote p', c)).fontSize));
+      const ok = caixas.length === 2 && acesos === 2 && porLinha === esperadas && letra[0] > letra[1] * 1.2;
+      return r(ok, `${acesos} de ${caixas.length} depoimentos à vista (esperado 2), ${porLinha} por linha (esperado ${esperadas}); a letra do primeiro tem ${fmt(letra[0], 1)} px e a do segundo, ${fmt(letra[1] || 0, 1)}`);
     },
 
     /* ── Para quem: três perfis e os seis tipos de hospedagem ── */
@@ -997,66 +1012,54 @@
       return r(ok, `${aVista(perfis)} de ${perfis.length} perfis à vista (esperado 3), ${porLinha} por linha (esperado ${esperadas}); ${aVista(tipos)} de ${tipos.length} tipos de hospedagem à vista (esperado 6)`);
     },
 
-    /* ── Carrossel das ferramentas: doze fichas, anda sozinho, para com o mouse, as
-       setas passam uma ficha, e cada ficha tem o desenho dela ── */
-    async carrossel() {
+    /* ── O quadro de chaves: doze chaves, uma ficha aberta por vez. Cada chave, tocada,
+       abre a ficha dela, com o desenho, a frase e o plano; as setas do teclado andam
+       pelos ganchos sem abrir, e o botão diz ao leitor de tela qual está aberta ── */
+    async chaves() {
       await pronto();
-      const janela = $('.fichas-janela');
-      const vitrine = $('.vitrine');
-      if (!janela || !vitrine) return r(false, 'não achei o carrossel (.vitrine)');
-      await lerBloco(vitrine);
-      await assentarBloco(vitrine);
-      const fichas = $$('.ficha');
-      const vazios = fichas.filter((f) => { const d = f.querySelector('.desenho'); return !d || !d.children.length; }).length;
-      const desenhos = vazios ? `${vazios} de ${fichas.length} fichas ainda com o desenho vazio` : 'todas as fichas com desenho';
-      const V = window.Homio && window.Homio.vitrine;
-      if (!V) return r(false, `${fichas.length} fichas (esperado ${FICHAS}); o carrossel NÃO LIGOU (interface/vitrine.js não deixou Homio.vitrine); ${desenhos}`);
-      // A fileira acelera devagar, e por quadro: com o computador ocupado leva mais que os
-      // 3 s de costume. Espera ela chegar à velocidade de cruzeiro (até 15 s) antes de medir
-      await ate(() => V.cruzeiro(), 15000);
-      const borda = janela.getBoundingClientRect();
-      const aVista = fichas.filter((f) => { const q = f.getBoundingClientRect(); return q.right > borda.left && q.left < borda.right; });
-      const montadas = aVista.filter((f) => f.classList.contains('vista')).length;
-      const andou = (ms) => new Promise((ok) => { const a = V.x(); setTimeout(() => ok(V.x() - a), ms); });
-      const velocidade = (await andou(2000)) / 2;
-      const esperada = V.passo() / 11; // SEGUNDOS_POR_FICHA, em interface/vitrine.js
-      const mouse = (tipo) => vitrine.dispatchEvent(new PointerEvent(tipo, { pointerType: 'mouse' }));
-      mouse('pointerenter');
-      await ate(() => V.velocidade() === 0, 8000); // freia suave
-      await esperar(300);
-      const comMouseEmCima = Math.abs(await andou(800));
-      mouse('pointerleave');
-      await ate(() => V.cruzeiro(), 15000);
-      const depois = await andou(1000);
-      // As setas: até a ficha vizinha (a outra, se faltar menos de 0,35 de ficha), e para ali, alinhada
-      const setas = $$('.seta').filter(exibido);
-      const alvo = setas.length === 2 && Math.min(...setas.map((s) => s.offsetWidth)) >= 44;
-      const passo = V.passo();
-      const jogo = V.jogo();
-      const passar = async (sentido) => {
-        const de = V.x();
-        $(`[data-passar="${sentido}"]`).click();
-        await esperar(400);
-        const torto = () => Math.abs(V.x() / passo - Math.round(V.x() / passo)) * passo;
-        await assentar(() => Math.round(V.x() * 10) / 10);
-        // Com o computador ocupado a mola anda em câmera lenta: dá mais tempo para ela
-        // chegar. Se a fileira nunca alinhar, aí sim é falha da página
-        await ate(() => torto() < 1.5, 5000);
-        const chegada = await assentar(() => Math.round(V.x() * 10) / 10);
-        const andado = ((chegada - de) * sentido + jogo * 2) % jogo;
-        return { andado, ok: andado >= passo * 0.34 && andado < passo * 1.35 + 2 && torto() < 1.5 };
-      };
-      const avanca = alvo ? await passar(1) : { ok: false, andado: 0 };
-      const volta = alvo ? await passar(-1) : { ok: false, andado: 0 };
-      const cabem = fichasPorTela();
-      // No celular (até 640 px) é uma ficha por vez, com a ponta da seguinte à vista
-      const esperadas = innerWidth > 960 ? 3 : innerWidth > 640 ? 2 : 1;
-      const andaSozinho = Math.abs(velocidade - esperada) / esperada < 0.2;
-      const ok = fichas.length === FICHAS && montadas === aVista.length && andaSozinho && comMouseEmCima < 1 && depois > esperada * 0.6 && avanca.ok && volta.ok && cabem === esperadas;
-      return r(ok, `${fichas.length} fichas (esperado ${FICHAS}); ${montadas} de ${aVista.length} à vista montadas; anda sozinho a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}): ${simNao(andaSozinho)}; ` +
-        `com o mouse em cima, parou: ${simNao(comMouseEmCima < 1)} (${fmt(comMouseEmCima, 1)} px em 0,8 s); quando ele saiu, voltou a andar: ${simNao(depois > esperada * 0.6)}; ` +
-        `as ${setas.length} setas têm 44 px ou mais: ${simNao(alvo)}; a de avançar passou ${fmt(avanca.andado / passo, 2)} ficha e parou alinhada: ${simNao(avanca.ok)}; a de voltar, ${fmt(volta.andado / passo, 2)}: ${simNao(volta.ok)}; ` +
-        `${cabem} ficha(s) por tela (esperado ${esperadas}); ${desenhos}`, ok && vazios > 0);
+      const quadroDeChaves = $('.chaves');
+      if (!quadroDeChaves || !quadroDeChaves.classList.contains('chaves--vivo')) return r(false, 'o quadro de chaves NÃO LIGOU (interface/chaves.js não pôs "chaves--vivo")');
+      await lerBloco(quadroDeChaves);
+      await assentarBloco(quadroDeChaves);
+      const fichas = $$('.ficha', quadroDeChaves);
+      const botoes = fichas.map((f) => $('.chave__botao', f));
+      const abertas = () => fichas.filter((f) => exibido($('.ficha__aberta', f)));
+      const primeira = abertas().length === 1 && abertas()[0] === fichas[0];
+      const erradas = [];
+      const planosLidos = [];
+      for (let i = fichas.length - 1; i >= 0; i--) { // de trás para a frente, para a primeira também ser aberta de novo
+        botoes[i].click();
+        await quadro();
+        await ate(() => fichas[i].classList.contains('vista') && opacidadeReal($('.ficha__aberta', fichas[i])) >= 0.99, 3000);
+        const caixa = $('.ficha__aberta', fichas[i]);
+        const desenho = $('.desenho', caixa);
+        const plano = limpo(($('.ficha__ferramenta', caixa) || { textContent: '' }).textContent);
+        planosLidos.unshift(plano);
+        const certa = abertas().length === 1 && abertas()[0] === fichas[i]
+          && botoes.every((b, n) => b.getAttribute('aria-expanded') === String(n === i))
+          && botoes[i].getAttribute('aria-controls') === caixa.id
+          && desenho && desenho.children.length && desenho.getBoundingClientRect().width > 100
+          && limpo($('.ficha__texto', caixa).textContent).length > 20 && plano.length > 4 && opacidadeReal(caixa) >= 0.99;
+        if (!certa) erradas.push(limpo(botoes[i].textContent));
+      }
+      // Teclado: a seta leva o foco à vizinha, sem abrir; Home e End vão às pontas
+      const tecla = (i, key) => botoes[i].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      botoes[0].focus();
+      tecla(0, 'ArrowRight');
+      const andou = document.activeElement === botoes[1] && abertas()[0] === fichas[0];
+      tecla(1, 'End');
+      const fim = document.activeElement === botoes[botoes.length - 1];
+      tecla(botoes.length - 1, 'Home');
+      const comeco = document.activeElement === botoes[0];
+      document.activeElement.blur();
+      const alvo = Math.min(...botoes.map((b) => Math.min(b.offsetWidth, b.offsetHeight)));
+      // Nenhum nome sai do chaveiro
+      const vazam = botoes.filter((b) => { const n = $('.chave__nome', b); return n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1; }).map((b) => limpo(b.textContent));
+      const porLinha = chavesPorLinha();
+      const esperadas = innerWidth > 860 ? 4 : innerWidth > 350 ? 3 : 2;
+      const ok = fichas.length === FICHAS && primeira && !erradas.length && andou && fim && comeco && alvo >= 44 && !vazam.length && porLinha === esperadas;
+      return r(ok, `${fichas.length} chaves (esperado ${FICHAS}), ${porLinha} por linha (esperado ${esperadas}); ao chegar, só a primeira aberta: ${simNao(primeira)}; ${fichas.length - erradas.length} de ${fichas.length} abrem a própria ficha, sozinha, com desenho, frase e plano${erradas.length ? ' (ERRADAS: ' + erradas.join(', ') + ')' : ''}; ` +
+        `as setas andam pelos ganchos sem abrir: ${simNao(andou)}, Home e End vão às pontas: ${simNao(fim && comeco)}; a menor área de toque tem ${alvo} px (mínimo 44); nome saindo do chaveiro: ${vazam.join(', ') || 'nenhum'}; planos lidos: ${[...new Set(planosLidos)].join(', ')}`);
     },
 
     /* ── Planos: três cartões, o do meio com o selo, botões alinhados. No celular (até
@@ -1162,7 +1165,7 @@
       return r(ok, `${aVista} de ${perguntas.length} dúvidas à vista (esperado 8); só a primeira aberta ao chegar: ${simNao(soAPrimeira)}; clique em "${limpo(pergunta.textContent)}": abriu ${aberta} px de resposta (${simNao(abriu)}), com mola (${noCaminho} alturas no meio do caminho): ${simNao(noCaminho >= 2)}; o "+" virou "×": ${simNao(virouX)}; outro clique fechou: ${simNao(fechou)}; as outras ficaram como estavam: ${simNao(outras)}; a rolagem não se mexeu: ${simNao(parada)}`);
     },
 
-    /* ── Agendar: o botão do cabeçalho rola até o cartão; o do cartão sai para a agenda ── */
+    /* ── Agendar: o botão do cabeçalho rola até a chamada final; o de lá sai para a agenda ── */
     async agendar() {
       await pronto();
       const D = DADOS_DO_AURA;
@@ -1179,8 +1182,11 @@
       const chegou = Math.abs(scrollY - destino) < 3;
       const foco = document.activeElement === alvo;
       await assentarBloco(alvo);
-      const cartao = $('.agende__cartao');
-      const cartaoAVista = !!cartao && cartao.classList.contains('visivel') && opacidadeReal(cartao) >= 0.99;
+      // A pousada à noite, atrás do texto: a imagem ou o 3D
+      const palco = $('.palco--agendar');
+      const cenaAVista = () => !!palco && (opacidadeReal($('.palco__foto', palco)) >= 0.99 || (!!$('.palco__tela', palco) && opacidadeReal($('.palco__tela', palco)) >= 0.99));
+      await ate(cenaAVista, 4000);
+      const cartaoAVista = cenaAVista();
       const botoes = $$('.agende__acao a').filter(exibido);
       const sai = botoes.length > 0 && botoes[0].getAttribute('href') === D.agenda;
       const planos = botoes.some((b) => b.getAttribute('href') === '#planos');
@@ -1188,7 +1194,7 @@
       const whats = $('#agendar a[href*="wa.me"]');
       const whatsOk = exibido(whats) && whats.getAttribute('target') === '_blank';
       const ok = internos.length === 2 && chegou && foco && cartaoAVista && sai && planos && !apagados && whatsOk;
-      return r(ok, `${internos.length} botões levam ao cartão (esperado 2: o do cabeçalho e o do menu do celular); o do cabeçalho rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)} e o cartão à vista: ${simNao(cartaoAVista)}${apagados ? ` (${apagados} parte(s) dele APAGADAS)` : ''}; o primeiro botão do cartão sai para ${botoes.length ? botoes[0].getAttribute('href') : '(nenhum)'}; o segundo leva aos planos: ${simNao(planos)}; WhatsApp à vista, em outra aba: ${simNao(whatsOk)}`);
+      return r(ok, `${internos.length} botões levam à chamada final (esperado 2: o do cabeçalho e o do menu do celular); o do cabeçalho rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)} e a pousada à vista: ${simNao(cartaoAVista)}${apagados ? ` (${apagados} texto(s) APAGADOS)` : ''}; o primeiro botão de lá sai para ${botoes.length ? botoes[0].getAttribute('href') : '(nenhum)'}; o segundo leva aos planos: ${simNao(planos)}; WhatsApp à vista, em outra aba: ${simNao(whatsOk)}`);
     },
 
     /* ── Rolagem: "Conhecer os planos", no topo, leva a #planos logo abaixo do cabeçalho;
@@ -1313,12 +1319,11 @@
     // Como a página está arrumada nesta largura (para ver as trocas de arranjo)
     layout() {
       return {
-        fichas: fichasPorTela(),
+        chaves: chavesPorLinha(),
         planos: colunas('#planos .planos__lista'),
         perfis: colunas('#para-quem .perfis'),
-        cartoes: colunas('#reservas .difs--grade'),
-        lados: colunas('#depoimento .par'),
-        falas: colunas('#depoimento .depoimentos'),
+        dia: $('.dia__fixo').getBoundingClientRect().width > $('.dia').clientWidth * 0.8 ? 'em cima' : 'ao lado',
+        falas: colunas('#depoimento .falas__grade'),
         mapa: exibido($('.mapa')),
         sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
@@ -1349,7 +1354,7 @@
       await esperar(600);
       const fechouNoEsc = painel.hidden && document.activeElement === botao;
       const ok = abriu && inteiro && foco && fechouNoLink && rolou && fechouNoEsc;
-      return r(ok, `o painel abriu: ${simNao(abriu)}, na tela inteira: ${simNao(inteiro)}, com o foco no X: ${simNao(foco)}; "Agendar demonstração" o fechou: ${simNao(fechouNoLink)} e rolou até o cartão: ${simNao(rolou)}; Esc fechou e devolveu o foco: ${simNao(fechouNoEsc)}`);
+      return r(ok, `o painel abriu: ${simNao(abriu)}, na tela inteira: ${simNao(inteiro)}, com o foco no X: ${simNao(foco)}; "Agendar demonstração" o fechou: ${simNao(fechouNoLink)} e rolou até a chamada final: ${simNao(rolou)}; Esc fechou e devolveu o foco: ${simNao(fechouNoEsc)}`);
     },
 
     async linkDireto(id) {
@@ -1370,19 +1375,16 @@
       const D = DADOS_DO_AURA;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 1).length;
       const apagados = textosApagados();
-      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
+      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .palco--topo .palco__foto').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
       const cenasAndando = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest('.cena')).length;
-      // O mouse não inclina o mapa
-      const parado = JSON.stringify(variaveisDoTopo());
-      mouseNoTopo(0.9, 0.2);
-      await esperar(500);
-      const inclinou = JSON.stringify(variaveisDoTopo()) !== parado;
-      mouseForaDoTopo();
-      // O carrossel não anda sozinho
-      const V = window.Homio && window.Homio.vitrine;
-      let andou = 0;
-      if (V) { const a = V.x(); await esperar(600); andou = Math.abs(V.x() - a); }
-      const fichasMontadas = $$('.ficha.vista').length;
+      // A maquete fica na imagem: nem a tela 3D é criada nem o arquivo dela é pedido
+      const com3D = $$('.palco__tela').length + $$('script[src*="tresd/"]').length;
+      // O problema já chega resolvido, e a chave tocada abre a ficha sem balançar
+      const aceso = $('.interruptor__botao').getAttribute('aria-checked') === 'true' && !$('.problema--sem');
+      const segunda = $$('.ficha')[1];
+      $('.chave__botao', segunda).click();
+      await esperar(80);
+      const chave = exibido($('.ficha__aberta', segunda)) && opacidadeReal($('.ficha__aberta', segunda)) >= 0.99 && !$('.chave--balanca');
       // O botão leva direto, sem rolagem animada
       const alvo = document.getElementById('planos');
       $('.hero a[href="#planos"]').click();
@@ -1413,9 +1415,9 @@
         faixa.value = '1000';
         faixa.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      const ok = escondidos === 0 && !apagados.length && doTopo === 0 && !cenasAndando && !inclinou && andou < 1 && direto && duvida && contaOk;
+      const ok = escondidos === 0 && !apagados.length && doTopo === 0 && !cenasAndando && !com3D && aceso && chave && direto && duvida && contaOk;
       return r(ok, `elementos esperando para aparecer: ${escondidos}; textos apagados: ${apagados.length}${apagados.length ? ' (' + apagados.slice(0, 3).map(nome).join(', ') + ')' : ''}; partes do topo apagadas: ${doTopo}; cenas dos cartões andando: ${cenasAndando}; ` +
-        `o mapa ${inclinou ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; o carrossel ${andou < 1 ? 'não anda sozinho' : `ANDOU ${fmt(andou, 1)} px sozinho`}, com ${fichasMontadas} de ${$$('.ficha').length} fichas montadas; ` +
+        `a maquete fica na imagem, sem 3D: ${simNao(!com3D)}; o problema já chega com as soluções acesas: ${simNao(aceso)}; a chave abre a ficha de uma vez, sem balançar: ${simNao(chave)}; ` +
         `"Conhecer os planos" levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(duvida)} (${logo} px); ${conta}`);
     },
 
@@ -1426,7 +1428,7 @@
       const classes = document.documentElement.className;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99);
       const apagados = textosApagados();
-      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
+      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .palco--topo .palco__foto').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
       const conta = lerConta();
       const contaOk = contaIgual(conta, D.conta);
       // O controle da conta não faz nada sem JavaScript: tem de sumir
@@ -1434,7 +1436,9 @@
       const abertas = $$('.pergunta[open]').length;
       const ancoras = $$('a[href^="#"]').filter(exibido);
       const semDestino = ancoras.filter((a) => !document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
-      const setas = $$('.seta').filter(exibido).length; // sem JavaScript as setas não passam nada
+      const fechadas = $$('.ficha__aberta').filter((f) => !exibido(f)).length; // sem JavaScript as doze fichas ficam abertas
+      // O interruptor não faz nada sem JavaScript: não pode dar para tocar nele
+      const interruptor = exibido($('.interruptor__botao')) && getComputedStyle($('.interruptor__botao')).pointerEvents !== 'none';
       const sobra = document.documentElement.scrollWidth - document.documentElement.clientWidth;
       const partes = [];
       if (/\bjs\b/.test(classes)) partes.push('a classe "js" está no <html> (o JavaScript não foi desligado)');
@@ -1445,7 +1449,8 @@
       if (controle) partes.push('o controle da conta aparece, e sem JavaScript não muda nada');
       if (abertas !== 1) partes.push(`${abertas} dúvidas abertas ao chegar (o certo é uma)`);
       if (semDestino.length) partes.push(`${semDestino.length} âncoras sem destino`);
-      if (setas) partes.push(`${setas} setas do carrossel à vista, e sem JavaScript não passam nada`);
+      if (fechadas) partes.push(`${fechadas} fichas de ferramenta fechadas, e sem JavaScript ninguém as abre`);
+      if (interruptor) partes.push('o interruptor do problema aparece, e sem JavaScript não muda nada');
       if (sobra > 1) partes.push(`a página rola ${sobra} px para o lado`);
       return r(!partes.length, partes.length ? partes.join('; ')
         : `classes "${classes}"; tudo à vista (${$$('[data-revelar]').length} blocos, nenhum texto apagado), conta em ${contaEscrita(conta)} e sem o controle; ${ancoras.length} âncoras à vista, todas com destino`);
@@ -1474,9 +1479,7 @@
       const c = await this.carregou();
       await document.fonts.ready;
       const letra = document.fonts.check('800 1em Montserrat');
-      // Do disco o Chrome barra a letra do grifo (assets/fontes/), por ser de outra "origem": é só aviso
-      const grifo = document.fonts.check('italic 600 1em "Cormorant Garamond"');
-      return r(c.ok && letra, `${c.detalhe}; Montserrat: ${letra ? 'carregada' : 'NÃO carregou'}; letra do grifo: ${grifo ? 'carregada' : 'não carrega do disco (o navegador barra), só pelo servidor'}`);
+      return r(c.ok && letra, `${c.detalhe}; Montserrat: ${letra ? 'carregada' : 'NÃO carregou'}`);
     },
   };
 })();

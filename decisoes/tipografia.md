@@ -1,5 +1,8 @@
 # Tipografia: Montserrat e a serifada do Aura (23/12/2026)
 
+> **Substituída em 29/12/2026** na versão 2 da página, que usa só a Montserrat:
+> [marca só da Homio](marca-so-da-homio.md). O texto abaixo vale para a versão 1.
+
 **Decisão do usuário**, entre três opções: Montserrat em tudo, como no site da Homio, e
 a **Cormorant Garamond** (a letra de título do Aura) só no destaque de cada título.
 

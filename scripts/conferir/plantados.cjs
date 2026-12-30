@@ -10,12 +10,13 @@
 //
 // Como se roda, de qualquer pasta (precisa do Chrome e, uma vez, de
 // `npm install --prefix scripts/sonda`):
-//   node scripts/conferir/plantados.cjs              todos (uns 6 minutos)
+//   node scripts/conferir/plantados.cjs              todos (uns 12 minutos; dá para dividir em
+//                                                    até três rodadas juntas, pela lista)
 //   node scripts/conferir/plantados.cjs --lista      só mostra quais são
 //   node scripts/conferir/plantados.cjs a,b,controle só estes
 //   node scripts/conferir/plantados.cjs e --mostrar  mostra também o que a ferramenta disse
 //
-// Um Chrome por vez. Sai com código 1 se alguma ferramenta não acusar (ou se o
+// Um Chrome por vez em cada rodada. Sai com código 1 se alguma ferramenta não acusar (ou se o
 // controle for acusado). As cópias ficam em <pasta temporária>/homio-stay-plantados/,
 // uma pasta nova por rodada (este programa não apaga nada: quem quiser, apaga a pasta).
 //
@@ -47,6 +48,7 @@ const regra = (pasta, css) => fs.appendFileSync(path.join(pasta, 'css', 'style.c
 
 /* ── As ferramentas ── */
 const CONFERIR = ['scripts/conferir/conferir.cjs', '--leitura'];
+const CELULAR = ['scripts/conferir/conferir.cjs', '--parte', 'celular'];
 const TEXTO = ['scripts/texto/texto-da-pagina.cjs'];
 const VARRER = (larguras) => ['scripts/varrer/varrer.cjs', larguras];
 const CASOS = (quais) => ['scripts/varrer/casos.cjs', quais];
@@ -123,20 +125,38 @@ const DEFEITOS = {
     (p) => trocar(p, 'index.html', 'Cada ferramenta foi pensada para eliminar', 'Cada ferramenta foi feita para eliminar'),
     [[CONFERIR, /FALHOU\s+Página em inglês/]]],
 
-  // (O mesmo defeito feito pelo CSS, com o cartão escondido, quem acusa é a conferência
-  // completa, no item "Problema e depoimentos": leva cinco minutos, e por isso não mora aqui)
-  n: ['um problema sem a solução dele (o terceiro par de #depoimento sem a frase da solução)',
+  n: ['um problema sem a solução dele (o terceiro par de #problema sem a frase da solução)',
     (p) => trocar(p, 'index.html', 'A ocupação de todas as unidades em um calendário. Com o channel manager, <strong>sincronização bidirecional</strong> com Airbnb, Booking, Expedia e mais 40 canais.', ''),
     [[CONFERIR, /FALHOU\s+Estrutura.*par de problema e solução incompleto: o 3 está sem a frase da solução/]]],
 
-  // No celular as quatro frentes da plataforma ficam numa fileira que desliza de lado
-  // (celular/celular.css), e as ferramentas não acusam o cartão que espera o gesto lá
-  // dentro. Se a fileira deixa de deslizar, os cartões passam da janela: aí têm de
-  // acusar. (A regra leva o #plataforma para pesar mais que a da folha do celular, que
-  // vem depois.) Quem acusa é a sonda das larguras
-  o: ['a fileira das frentes da plataforma sem poder deslizar: no celular os cartões passam da janela',
-    (p) => regra(p, '#plataforma .frentes { overflow-x: visible; }'),
-    [[LARGURAS, /Com transbordo ou texto cortado: [1-9]\d*[\s\S]*em #plataforma/]]],
+  // A versão 2: o interruptor do problema e o quadro de chaves. Estes defeitos só
+  // aparecem usando a página: quem acusa é a conferência, na parte do celular
+  n2: ['o interruptor do problema que não acende as soluções',
+    (p) => regra(p, '#problema .par__saida { opacity: 0 !important; }'),
+    [[CELULAR, /FALHOU\s+O problema e o interruptor.*0 de 5 soluções à vista/]]],
+
+  n3: ['uma chave que não abre a ficha dela (a sétima)',
+    (p) => regra(p, '#resultados .ficha:nth-child(7) .ficha__aberta { display: none !important; }'),
+    [[CELULAR, /FALHOU\s+Quadro de chaves.*11 de 12 abrem a própria ficha/]]],
+
+  n4: ['depoimento trocado de dono (a fala do Fabrício assinada pelo Julio)',
+    (p) => { trocar(p, 'index.html', '>Fabrício Decuzzi<span>', '>TROCA<span>'); trocar(p, 'index.html', '>Julio Lira<span>', '>Fabrício Decuzzi<span>'); trocar(p, 'index.html', '>TROCA<span>', '>Julio Lira<span>'); },
+    [[CONFERIR, /FALHOU\s+Depoimentos literais/]]],
+
+  n5: ['um título em outra letra (a marca da Homio só tem a Montserrat)',
+    (p) => regra(p, '#planos .grifo { font-family: Georgia, serif; }'),
+    [[CASOS('letra'), /DEFEITO\s+letra/]]],
+
+  n6: ['o nome de uma ferramenta que não cabe no chaveiro',
+    (p) => trocar(p, 'index.html', 'chave__nome">Site com motor de reservas</span>', 'chave__nome">Sitecommotordereservas</span>'),
+    [[LARGURAS, /Com transbordo ou texto cortado: [1-9]\d*[\s\S]*chave__nome/]]],
+
+  // No celular os planos ficam numa fileira que desliza de lado (celular/celular.css), e
+  // as ferramentas não acusam o cartão que espera o gesto lá dentro. Se a fileira deixa
+  // de deslizar, os cartões passam da janela: aí têm de acusar
+  o: ['a fileira dos planos sem poder deslizar: no celular os cartões passam da janela',
+    (p) => regra(p, '#planos .planos__lista { overflow-x: visible !important; }'),
+    [[LARGURAS, /Com transbordo ou texto cortado: [1-9]\d*[\s\S]*em #planos/]]],
 
   // O mesmo cuidado pelo outro lado: dentro de uma fileira, o texto que vaza do
   // próprio cartão não é "quem espera o gesto", é letra cortada, e tem de ser acusado.
@@ -180,7 +200,7 @@ const linhas = [];
 for (const letra of pedidos) {
   const [oQue, plantar, provas] = DEFEITOS[letra];
   // Cada rodada faz uma cópia nova, de nome próprio, e não apaga nada: as cópias
-  // antigas (menos de 1 MB cada) ficam para a limpeza da pasta temporária
+  // antigas (uns 3 MB cada) ficam para a limpeza da pasta temporária
   fs.mkdirSync(COPIAS, { recursive: true });
   const pasta = fs.mkdtempSync(path.join(COPIAS, letra + '-'));
   for (const nome of DA_PAGINA) fs.cpSync(path.join(PROJETO, nome), path.join(pasta, nome), { recursive: true });

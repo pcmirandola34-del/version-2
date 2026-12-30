@@ -1,8 +1,8 @@
-// Homio Stay: quadros por segundo do calendário do topo, com o mouse andando
+// Homio Stay: quadros por segundo da maquete do topo e do calendário, com o mouse andando
 //
-// O peso.cjs mede a página com o mouse parado. Este mede o que o calendário custa
-// em três cenas: parado, com o mouse dando voltas no topo (o painel inclina) e
-// com o mouse passeando pelas reservas. Serve para comparar versões na mesma
+// O peso.cjs mede a página com o mouse parado. Este mede três cenas: o topo parado,
+// o topo com o mouse dando voltas (a maquete gira de leve) e o mouse passeando pelas
+// reservas do calendário, no primeiro passo de "Um dia", com a maquete ao lado. Serve para comparar versões na mesma
 // hora: cada pasta é medida duas vezes, alternadas, e o número é a média.
 //
 //   node scripts/sonda/fps.cjs                          esta pasta
@@ -41,6 +41,8 @@ function somar(eventos, nomes) {
 // Anda com o mouse dentro da página, um passo por quadro, e conta os quadros
 const cena = (page, qual, ms) => page.evaluate((qual, ms) => new Promise((ok) => {
   const hero = document.querySelector('.hero');
+  const alvoDaCena = qual === 'reservas' ? document.querySelector('.mapa') : hero;
+  alvoDaCena.scrollIntoView({ behavior: 'instant', block: qual === 'reservas' ? 'center' : 'start' });
   const h = hero.getBoundingClientRect();
   const c = document.querySelector('.mapa').getBoundingClientRect();
   const tempos = [];
@@ -94,7 +96,7 @@ const cena = (page, qual, ms) => page.evaluate((qual, ms) => new Promise((ok) =>
         let camadas = 0;
         cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) camadas = e.layers.filter((l) => l.drawsContent).length; });
         await cdp.send('LayerTree.enable');
-        await esperar(3200); // a entrada do topo termina
+        await esperar(4500); // a entrada do topo termina e a maquete liga
         for (const qual of ['parado', 'topo', 'reservas']) {
           if (trabalho) await page.tracing.start({ path: arquivo, categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'viz', 'gpu'] });
           const q = await cena(page, qual, 2000);

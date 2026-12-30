@@ -15,7 +15,7 @@
 //     en/index.html ou de volta) abre a outra no mesmo ponto da leitura, sem
 //     animação: guarda a seção e quanto dela já tinha passado, e não a rolagem
 //     em pixels, porque o texto em inglês tem outra altura.
-//   - Entrada da página: o topo (título, subtítulo, mapa de reservas) entra só depois que
+//   - Entrada da página: o topo (título, subtítulo, maquete) entra só depois que
 //     a letra carregou (classe "pronto"), para ela não trocar no meio da
 //     animação. Espera no máximo 1 s.
 //
@@ -124,8 +124,6 @@
         document.fonts.load('800 1em Montserrat'), // título
         document.fonts.load('500 1em Montserrat'), // subtítulo
         document.fonts.load('700 1em Montserrat'), // tarja e botões
-        document.fonts.load('italic 600 1em "Cormorant Garamond"'), // o grifo do título
-        document.fonts.load('300 1em "Cormorant Garamond"', 'STAY'), // o "Stay" da marca
       ]),
       new Promise((ok) => H.depois(ok, 1000)),
     ]).then(liberar, liberar);

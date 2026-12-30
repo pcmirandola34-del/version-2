@@ -5,8 +5,8 @@
 //     Vizinhos que chegam juntos entram em sequência, de cima para baixo e da
 //     esquerda para a direita. (Estilos em interface/interface.css.)
 //
-// A entrada do topo (título, subtítulo, mapa) é só CSS: ver .pronto em
-// css/style.css e o chegada.js.
+// A entrada do topo (título, subtítulo, maquete) é só CSS: ver .pronto em
+// css/secoes.css e o chegada.js.
 
 (() => {
   'use strict';

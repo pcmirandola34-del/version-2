@@ -1,5 +1,7 @@
 # A página em nove navegadores: como se mede e o que a medida vale (24/12/2026)
 
+> **Versão 2 (29/12/2026).** As medidas são da versão 1. As da versão 2 estão no [ENTREGA.md](../ENTREGA.md), seção 8.
+
 **Pedido do usuário:** abrir a página publicada no Chrome, no Firefox, no Edge, no
 Safari, no Brave, no Opera, no Vivaldi, no LibreWolf e no Zen, escolher o modelo
 de celular nas ferramentas de desenvolvedor, ligar o marcador de quadros por

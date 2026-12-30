@@ -307,7 +307,9 @@
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
         ['as barras da conta da comissão', '.conta__parte'],
         ['a moldura do plano em destaque', '.plano--destaque'],
-        ['a moldura do cartão de agendar', '.agende__cartao'],
+        ['o interruptor do problema', '.interruptor__botao'],
+        ['a barra de "Um dia"', '.jornada i'],
+        ['os chaveiros das ferramentas', '.chaves--vivo .chave__nome'],
       ];
       const lidas = lista.map(([oQue, seletor, pseudo]) => [oQue, some(seletor, pseudo)]);
       const sumiram = lidas.filter(([, s]) => s === true).map(([oQue]) => oQue);
@@ -336,16 +338,14 @@
       const usada = /Montserrat/.test(getComputedStyle(document.body).fontFamily);
       const carregadas = [...document.fonts].filter((f) => /Montserrat/.test(f.family) && f.status === 'loaded');
       const pesosCarregados = [...new Set(carregadas.map((f) => f.weight))].sort();
-      // A letra do grifo dos títulos (Cormorant Garamond itálica) vem da própria página, de assets/fontes/
-      const grifos = $$('.grifo').filter(exibido);
-      const grifo = [...document.fonts].some((f) => /Cormorant/.test(f.family) && f.status === 'loaded');
-      const grifoPedido = grifos.length > 0 && /Cormorant/.test(getComputedStyle(grifos[0]).fontFamily);
-      return r(faltam.length || !usada || !carregadas.length || (grifos.length && (!grifo || !grifoPedido)),
+      // A marca é só a da Homio: nenhum texto da página pede outra letra
+      const outras = [...new Set(comTexto().filter((el) => !/^"?Montserrat/.test(getComputedStyle(el).fontFamily)).map((el) => nome(el)))];
+      return r(faltam.length || !usada || !carregadas.length || outras.length,
         `texto à vista nos pesos ${pesos.join(', ')}; ` +
         (faltam.length ? `Montserrat NÃO carregou nos pesos ${faltam.join(', ')}` : 'Montserrat carregada em todos eles') +
         `; ${carregadas.length} arquivo(s) de letra carregado(s)${pesosCarregados.length ? ' (pesos ' + pesosCarregados.join(', ') + ')' : ''}` +
         (usada ? '' : '; o corpo da página NÃO pede a Montserrat') +
-        `; ${grifos.length} grifo(s) de título: a Cormorant Garamond ${grifo && grifoPedido ? 'carregou' : grifoPedido ? 'NÃO carregou' : 'NÃO é a letra pedida'}`);
+        (outras.length ? `; em OUTRA letra: ${outras.slice(0, 5).join(', ')}` : '; nenhum texto em outra letra'));
     },
 
     /* ── Peso da página (nota, não defeito) ── */
@@ -379,11 +379,11 @@
       const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
       const fios = $$('.jornada i').filter((el) => exibido(el) && escala(el) < 0.99).length;
-      // O que só serve na tela: os menus, o botão de voltar ao topo, o mapa do topo (enfeite),
-      // o controle da conta e as setas do carrossel
-      const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.mapa', '.conta__controle', '.setas'].filter((s) => exibido($(s)));
+      // O que só serve na tela: os menus, o botão de voltar ao topo, o calendário (enfeite),
+      // e o controle da conta
+      const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.mapa', '.conta__controle', '.interruptor__botao'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.cabecalho')).position;
-      const cenas = ['.hero', '#reservas', '.agende__cartao'].filter((s) => $(s) && cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
+      const cenas = ['.hero', '#reservas', '.agende'].filter((s) => $(s) && cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;
       const partes = [];
       if (claros.length) partes.push(`${claros.length} texto(s) claro(s), feitos para fundo escuro: ${claros.slice(0, 3).join(', ')}`);

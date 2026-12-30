@@ -7,7 +7,7 @@
 //     Vizinhos que chegam juntos entram em sequência, de cima para baixo e da
 //     esquerda para a direita. (Estilos em estilo.css.)
 //
-// A entrada do topo (título, subtítulo, mapa) é só CSS: ver estilo.css.
+// A entrada do topo (título, subtítulo, maquete) é só CSS: ver estilo.css.
 
 export default function revelar(H) {
   const reduzir = H.midia.reduzir;
