@@ -22,8 +22,8 @@ versão 1, em nova ordem e nova forma.
 
 O sistema serve para tocar a operação de uma hospedagem, da reserva ao fechamento do mês.
 Em vez de listar módulos, a página **mostra a operação acontecendo** numa maquete de
-arquiteto: uma recepção, dois chalés, uma cabana e um bangalô, com luz roxa da Homio e
-janelas acesas.
+uma pousada: uma recepção, dois chalés, uma cabana e um bangalô, com piscina, fogueira e
+jardim, luz roxa da Homio e janelas acesas.
 
 O caminho de quem visita: reconhecer o próprio problema, ver o sistema resolver o dia,
 fazer a conta do que perde em comissão, e só então chegar ao preço.
@@ -32,8 +32,9 @@ fazer a conta do que perde em comissão, e só então chegar ao preço.
 
 ### 1. Topo
 
-Título no centro, dois botões e a pousada ao entardecer, em 3D. As janelas se acendem uma
-a uma, e a maquete gira de leve com o mouse. O título e os botões aparecem sem esperar o
+Título no centro, dois botões e a pousada ao entardecer, em 3D. A pousada
+aparece já acesa e balança devagar, sozinha, com a água, a fumaça, o vento e o fogo em
+movimento. O título e os botões aparecem sem esperar o
 3D.
 
 ### 2. O problema
@@ -120,11 +121,10 @@ chaves ficam três por linha, e os planos deslizam de lado.
 
 ## O que garante que a página é leve
 
-- O arquivo 3D tem 159 KB compactado, menos que muita foto, e só é pedido depois que a
-  página abriu.
-- No computador a maquete anda a 60 quadros por segundo, o máximo da tela, em quase todas
-  as cenas; na mais pesada, a das reservas chegando, já deu 55. No celular simulado, de 51
-  a 61.
+- O arquivo 3D tem 167 KB compactado, menos que muita foto, e baixa em segundo
+  plano, sem segurar o texto.
+- No computador a maquete anda de 53 a 60 quadros por segundo; 60 é o máximo da tela. No
+  celular simulado, de 56 a 60.
 - Fora da tela, ela para.
 - Se o aparelho não acompanhar, ou se a pessoa pediu menos movimento, entra uma imagem da
   mesma cena. A página continua completa.

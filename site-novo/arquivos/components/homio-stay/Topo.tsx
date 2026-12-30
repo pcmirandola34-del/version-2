@@ -9,7 +9,7 @@ import { HOMIO_STAY } from '../../i18n/homioStay';
  * como funciona) e, embaixo, a maquete da pousada.
  *
  * A maquete é enfeite (aria-hidden). A imagem está no HTML; o modelo em 3D entra por cima
- * dela depois que a página carregou (interface/maquete.js).
+ * dela assim que fica pronto (interface/maquete.js).
  */
 const Topo: React.FC = () => {
   const t = useTextos(HOMIO_STAY).topo;

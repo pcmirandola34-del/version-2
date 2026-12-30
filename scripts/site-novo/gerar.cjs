@@ -44,7 +44,7 @@ const REPOSITORIO = 'landing-aura-for-stay';
 
 // Um componente por bloco da página, achado no index.html por "#id" ou ".classe"
 const COMPONENTES = [
-  ['Topo', '#topo', 'O topo: o título, a frase que diz o que é a Homio Stay, os dois botões (os planos e\n * como funciona) e, embaixo, a maquete da pousada.\n *\n * A maquete é enfeite (aria-hidden). A imagem está no HTML; o modelo em 3D entra por cima\n * dela depois que a página carregou (interface/maquete.js).'],
+  ['Topo', '#topo', 'O topo: o título, a frase que diz o que é a Homio Stay, os dois botões (os planos e\n * como funciona) e, embaixo, a maquete da pousada.\n *\n * A maquete é enfeite (aria-hidden). A imagem está no HTML; o modelo em 3D entra por cima\n * dela assim que fica pronto (interface/maquete.js).'],
   ['Problema', '#problema', 'O problema: as cinco situações do improviso, cada uma ao lado da ferramenta que a\n * resolve, e o interruptor que apaga e acende a pousada (interface/interruptor.js). Sem\n * JavaScript ela fica acesa, com as soluções à vista.'],
   ['Plataforma', '#plataforma', 'Um dia na hospedagem: a maquete fica parada na tela e cinco passos passam ao lado, do\n * channel manager ao fechamento do mês. O passo da vez muda a cena (interface/maquete.js).\n *\n * A maquete e os desenhos são enfeite (aria-hidden) e os rótulos deles são exemplos.'],
   ['Reservas', '#reservas', 'As reservas diretas, numa faixa escura: a conta da comissão e o site próprio.\n *\n * A conta parte de uma diária de R$ 1.000 com 15% de comissão, escrita no HTML: sem\n * JavaScript ela se lê inteira. Com ele, o controle muda a diária e as barras e os\n * valores seguem (interface/conta.js). Por isso o controle leva defaultValue.'],
@@ -69,7 +69,7 @@ const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'mapa', 'conta', 'celular
 const FOLHAS = ['tema/tema.css', 'css/style.css', 'css/secoes.css', 'interface/interface.css', 'celular/celular.css'];
 
 // Só da página avulsa: a prévia do menu e do rodapé da Homio (no site, são os dele)
-const FOLHAS_SO_DAQUI = ['cabecalho-homio/cabecalho.css', 'cabecalho-homio/rodape.css'];
+const FOLHAS_SO_DAQUI = ['tema/letra.css', 'cabecalho-homio/cabecalho.css', 'cabecalho-homio/rodape.css'];
 
 // A página tem de pedir estas folhas, nesta ordem, e nenhuma outra daqui: uma
 // folha nova no index.html que não entrasse no pacote sumiria no site sem aviso

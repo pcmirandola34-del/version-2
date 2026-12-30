@@ -55,10 +55,23 @@
       });
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Montserrat: a letra do site da Homio, em todos os pesos que a página usa -->
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- O arquivo da maquete 3D começa a baixar já, sem esperar os estilos nem a letra. Quem
+       o usa é o interface/maquete.js. Não baixa para quem fica com a imagem: "reduzir
+       movimento" ou economia de dados -->
+  <script data-maquete="../assets/tresd/maquete.js">
+    (function () {
+      var rede = navigator.connection;
+      if ((rede && rede.saveData) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var antes = document.createElement('link');
+      antes.rel = 'preload';
+      antes.as = 'script';
+      antes.href = document.currentScript.getAttribute('data-maquete');
+      document.head.appendChild(antes);
+    })();
+  </script>
+  <!-- Montserrat: a letra do site da Homio, em todos os pesos que a página usa. Vem do
+       próprio projeto: do Google Fonts, a página esperava por ele em branco -->
+  <link rel="stylesheet" href="../tema/letra.css" />
   <link rel="stylesheet" href="../tema/tema.css" />
   <link rel="stylesheet" href="../css/style.css" />
   <!-- As seções da versão 2, uma por uma -->
@@ -192,7 +205,7 @@
     <!-- ═══ TOPO ═══
          Título, a frase que diz o que é a Homio Stay e os dois caminhos: os planos e
          como funciona. Embaixo, a maquete da pousada, ao entardecer: o modelo 3D
-         (interface/maquete.js) entra no lugar da imagem quando chega. A imagem fica
+         (interface/maquete.js) entra no lugar da imagem quando chega, já com as janelas acesas. A imagem fica
          para quem não tem 3D, JavaScript ou pediu menos movimento. -->
     <section class="hero cena-escura" id="topo" aria-labelledby="hero-titulo">
       <div class="container hero__texto">

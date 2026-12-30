@@ -20,8 +20,9 @@ A versão 1 ainda levava marcas do Aura:
   `tema/tema.css`; no lugar, as `--tela-*` e `--desenho-*`.
 - **Rodapé igual ao do site da Homio**, em réplica, só na prévia. O pacote não leva nem
   o cabeçalho nem o rodapé: no site valem os de lá.
-- Os três arquivos da pasta `assets/fontes/` saíram. A página não hospeda mais nenhuma
-  letra: a Montserrat vem do Google Fonts, como no site da Homio.
+- Os três arquivos da pasta `assets/fontes/` saíram. Desde 30/12/2026 a
+  pasta tem só a Montserrat, a letra da Homio, que antes vinha do Google Fonts e atrasava a
+  página ([página leve](pagina-leve.md)).
 
 ## A exceção
 

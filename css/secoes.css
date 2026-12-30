@@ -71,15 +71,22 @@
 .palco--topo,
 .palco--agendar { --corte: 6.4%; }
 
+/* Janela mais larga que a maquete: os lados se apagam, em vez de acabar num corte */
+@media (min-width: 1561px) {
+  .palco--topo,
+  .palco--agendar { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+}
+
 /* Entrada: cada bloco sobe, sai do desfoque e aparece, um depois do outro. Só começa
-   quando a letra carregou (classe "pronto"), para ela não trocar no meio */
-.js:not(.pronto) .hero :is(.titulo__linha, .hero__sub, .hero__acoes, .palco) { opacity: 0; }
+   quando a letra carregou (classe "pronto"), para ela não trocar no meio. A pousada não
+   tem letra: aparece já, sem esperar */
+.js:not(.pronto) .hero :is(.titulo__linha, .hero__sub, .hero__acoes) { opacity: 0; }
 .pronto .hero :is(.titulo__linha, .hero__sub, .hero__acoes) { animation: surgir 1.1s var(--ease-saida) backwards; }
 .pronto .hero .titulo__linha:nth-child(1) { animation-delay: 0.15s; }
 .pronto .hero .titulo__linha:nth-child(2) { animation-delay: 0.27s; }
 .pronto .hero__sub { animation-delay: 0.42s; }
 .pronto .hero__acoes { animation-delay: 0.55s; }
-.pronto .palco--topo { animation: anoitecer 1.8s var(--ease-saida) 0.35s backwards; }
+.palco--topo { animation: anoitecer 0.9s var(--ease-saida) backwards; }
 @keyframes surgir {
   from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
   to   { opacity: 1; transform: none; filter: blur(0); }

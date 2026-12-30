@@ -4,7 +4,7 @@
 //   node scripts/tresd/gerar.cjs         grava o arquivo e diz o tamanho
 //   node scripts/tresd/gerar.cjs --conferir   só diz se ele está em dia
 //
-// O modelo mora em modelo.js e cena.js, nesta pasta. O esbuild junta os dois com as
+// O modelo mora em modelo.js, texturas.js e cena.js, nesta pasta. O esbuild junta os três com as
 // partes usadas do three.js. A licença dele (MIT) pede o texto inteiro junto do que se
 // distribui: por isso ela vai no começo do arquivo gerado. A página
 // carrega o arquivo pronto e continua sem etapa de build. O teto é de 200 KB

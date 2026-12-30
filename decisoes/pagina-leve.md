@@ -68,8 +68,8 @@ antes da segunda rodada. Pelo tamanho dos arquivos, a arte nova soma mais um arq
 cerca de 36 KB: a medida pela rede precisa ser refeita
 (`node scripts/varrer/casos.cjs peso`).
 
-Fora da soma: a folha da Montserrat, que vem do Google Fonts, e os arquivos de
-letra que ela pede.
+Fora da soma: a folha da Montserrat, que nessa época vinha do Google Fonts, e os
+arquivos de letra que ela pede.
 
 Três observações sobre esses números:
 
@@ -93,8 +93,11 @@ e os pesos 500 a 600, e a licença OFL ao lado. A página a pede logo no começo
 visitante. Nada é pedido a terceiros por causa dela. O porquê da escolha está em
 [tipografia](tipografia.md).
 
-A Montserrat continua vindo do Google Fonts na página avulsa, porque é assim que
-o site da Homio a carrega. Sem internet, o texto cai para a letra do sistema.
+**Desde 30/12/2026 a Montserrat também mora no projeto:** `assets/fontes/montserrat-latin.woff2`,
+de 38 KB, com todos os pesos e a licença OFL ao lado, pedida pelo `tema/letra.css`. Antes ela
+vinha do Google Fonts, como no site da Homio, e a página inteira ficava em branco até o Google
+responder: neste computador, de 1 a 7 segundos em oito tentativas. A letra é a mesma. O pacote do
+site não leva a folha nem o arquivo, porque lá a letra já existe.
 
 ## A tela real, em WebP
 

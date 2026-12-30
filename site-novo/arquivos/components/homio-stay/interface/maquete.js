@@ -11,7 +11,9 @@
 //   - A tela 3D. É uma só para a página toda e muda de lugar: fica no palco (.palco)
 //     que está à vista. Cada palco tem uma imagem do mesmo modelo, com a mesma câmera,
 //     e ela só se apaga quando a tela já desenhou.
-//   - O freio. O arquivo é pedido depois que a página carregou. Fora da tela, ou com a
+//   - A pressa. O arquivo 3D é pedido assim que a página se monta, a placa de vídeo se
+//     prepara em segundo plano, e no topo a cena entra já acesa, igual à imagem.
+//   - O freio. Fora da tela, ou com a
 //     aba escondida, nada é desenhado; parada, ou com o dedo rolando a
 //     página, a cena anda a meia velocidade. Se o
 //     aparelho não acompanha, a tela perde definição e, se nem assim, sai: fica a
@@ -69,7 +71,7 @@ export default function maquete(H) {
   let nivel = 0;
   let quadro = 0;
   let ultimo = 0;
-  let desde = 0;         // quando a cena mudou ou o mouse mexeu pela última vez
+  let desde = 0;         // quando a cena mudou pela última vez
   let pulo = false;
   let soma = 0;
   let contados = 0;
@@ -154,9 +156,8 @@ export default function maquete(H) {
       palco = novo;
       palco.appendChild(tela);
       medir();
-      modelo.mouse(0, 0);
       modelo.ir(cenaDe(palco), true);
-      if (palco.dataset.cena !== 'dia') modelo.recomecar(); // as janelas acendem uma a uma
+      if (palco.dataset.cena === 'agendar') modelo.recomecar(); // as janelas acendem uma a uma
       desde = performance.now();
       palco.classList.add('palco--vivo');
     }
@@ -171,27 +172,41 @@ export default function maquete(H) {
   };
 
   function montar() {
-    if (acabou || modelo || !window.MaqueteStay) return;
+    if (acabou || tela || !window.MaqueteStay) return;
     tela = document.createElement('canvas');
     tela.className = 'palco__tela';
     const pequena = Math.min(window.innerWidth, window.innerHeight) < 700;
+    let nova = null;
     try {
-      modelo = window.MaqueteStay.criar(tela, { sombra: pequena ? 1024 : 2048, dpr: nitidez() });
+      nova = window.MaqueteStay.criar(tela, { sombra: pequena ? 1024 : 2048, dpr: nitidez() });
     } catch (e) { // sem placa de vídeo que dê conta
-      modelo = null;
       acabou = true;
       return;
     }
     H.escutar(tela, 'webglcontextlost', (e) => { e.preventDefault(); desistir(); });
-    mudarDePalco();
+    // Enquanto a placa se prepara, a página responde e a imagem continua no lugar
+    const ligar = () => {
+      if (acabou) { try { nova.destruir(); } catch (e) { /* a placa já se foi */ } return; }
+      modelo = nova;
+      mudarDePalco();
+    };
+    nova.preparar().then(ligar, ligar);
+  }
+
+  // Montar a cena ocupa a página por um instante. Espera a letra do título chegar (ou um
+  // segundo) e a entrada do topo começar: dali em diante ela anda sozinha
+  function montarNaHora() {
+    const depois = () => H.noQuadro(() => H.noQuadro(montar));
+    const letra = document.fonts && document.fonts.load ? document.fonts.load('800 1em Montserrat') : Promise.resolve();
+    Promise.race([letra, new Promise((ok) => H.depois(ok, 1000))]).then(depois, depois);
   }
 
   function pedir() {
-    if (window.MaqueteStay) { montar(); return; }
+    if (window.MaqueteStay) { montarNaHora(); return; }
     const arquivo = document.createElement('script');
     arquivo.src = comEndereco.dataset.maquete;
     arquivo.async = true;
-    H.escutar(arquivo, 'load', montar);
+    H.escutar(arquivo, 'load', montarNaHora);
     H.escutar(arquivo, 'error', () => { acabou = true; });
     document.head.appendChild(arquivo);
     H.aoSair(() => arquivo.remove());
@@ -203,20 +218,6 @@ export default function maquete(H) {
   }));
   palcos.forEach((p) => vigia.observe(p));
 
-  // O mouse em qualquer ponto da seção vira a maquete alguns graus
-  if (H.midia.comMouse.matches) {
-    palcos.forEach((p) => {
-      const secao = p.closest('section');
-      if (!secao || p.dataset.cena === 'dia') return;
-      H.escutar(secao, 'pointermove', (e) => {
-        if (!modelo || palco !== p || e.pointerType !== 'mouse') return;
-        modelo.mouse(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
-        desde = performance.now();
-      }, { passive: true });
-      H.escutar(secao, 'pointerleave', () => { if (modelo && palco === p) { modelo.mouse(0, 0); desde = performance.now(); } });
-    });
-  }
-
   H.escutar(window, 'resize', () => {
     H.desistir(ajeitar);
     ajeitar = H.depois(medir, 60);
@@ -225,7 +226,6 @@ export default function maquete(H) {
   if (H.midia.reduzir.addEventListener) H.escutar(H.midia.reduzir, 'change', () => { if (H.midia.reduzir.matches) desistir(); });
   H.aoSair(desistir);
 
-  // Depois de a página carregar e de a entrada do topo passar: o texto vem primeiro
-  if (document.readyState === 'complete') H.depois(pedir, 700);
-  else H.escutar(window, 'load', () => H.depois(pedir, 700), { once: true });
+  // Já: o arquivo chega enquanto a imagem e a letra chegam, e o texto não espera por ele
+  pedir();
 }

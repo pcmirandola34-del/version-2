@@ -47,7 +47,7 @@ converte para o site, que é feito em React.
 | --- | --- |
 | Página | `index.html`, uma só, com onze seções, e a versão em inglês dela, `en/index.html`, que é gerada |
 | Código | HTML, CSS e JavaScript puros, sem build. Uma exceção, combinada: a maquete 3D usa a biblioteca three.js, já embutida em `assets/tresd/maquete.js` |
-| Letra | Montserrat, do Google Fonts, e nenhuma outra |
+| Letra | Montserrat, guardada em `assets/fontes/`, e nenhuma outra |
 | Abrir | Live Server do VS Code. Direto do disco também abre |
 | Repositório | <https://github.com/pcmirandola34-del/version-2>. A versão 1 está em <https://github.com/pcmirandola34-del/landing-aura-for-stay> |
 | Vercel | a versão 1 está em <https://homiostay.vercel.app>. A versão 2 ainda não foi publicada: isso é do dono do projeto |
@@ -105,6 +105,7 @@ site do Aura diz e a página não repete.
 | `en/index.html` | a mesma página em inglês, para onde o botão "EN" do menu leva (e de onde o "PT" volta). É **gerada** do `index.html` e do dicionário por `node scripts/idioma/ingles.cjs`: não editar à mão ([decisão](decisoes/idioma-na-pagina.md)) |
 | `css/style.css` | a base e os componentes que vêm da versão 1: botões, títulos, desenhos, conta, planos, dúvidas. No fim, os ajustes por largura, "reduzir movimento", alto contraste e impressão |
 | `css/secoes.css` | o desenho das seções na versão 2, cada uma com os seus ajustes por largura logo embaixo: o palco da maquete, o interruptor, "Um dia", a extranet, o quadro de chaves. Vem depois do `style.css` e vence as regras dele |
+| `tema/letra.css` e `assets/fontes/` | a Montserrat, a letra da Homio, com a licença livre dela. Não vão no pacote: o site já tem a letra |
 | `tema/tema.css` | todas as cores, em variáveis. A página tem um tema só, o claro; quem tem `class="cena-escura"` recebe as cores escuras |
 | `interface/nucleo.js` | base comum: ligar e desligar, pontos de quebra, curvas |
 | `interface/fisica.js` | molas |
@@ -140,12 +141,14 @@ Ordem dos scripts, todos no fim da página: `nucleo`, `fisica`, `rolagem`, `cena
 `adaptacao.js` repõe no lugar o trecho que estava sendo lido quando a janela muda de
 tamanho, e os botões de plano que o `celular.js` cria ocupam altura. Precisam entrar
 na página, ou sair dela, antes dessa conta. O `assets/tresd/maquete.js` não está na
-lista: quem o pede é o `interface/maquete.js`, depois que a página carregou.
+lista: ele começa a baixar por um trecho do `<head>`, antes dos
+estilos, e quem o liga é o `interface/maquete.js`.
 
-Ordem das folhas de estilo, no `<head>`: `tema/tema.css`, `css/style.css`,
+Ordem das folhas de estilo, no `<head>`: `tema/letra.css`, só da prévia, que traz a
+Montserrat; `tema/tema.css`, `css/style.css`,
 `css/secoes.css`, `interface/interface.css` e `celular/celular.css`; depois, o
 `cabecalho.css` e o `rodape.css` de `cabecalho-homio/`, que são só da prévia. Com o
-mesmo peso, vale a regra que vem depois. O pacote do site leva as cinco primeiras,
+mesmo peso, vale a regra que vem depois. O pacote do site leva as cinco do meio, do `tema.css` ao `celular.css`,
 nessa ordem (a lista `FOLHAS`, em `scripts/site-novo/gerar.cjs`), e o gerador para se
 o `index.html` pedir uma lista diferente.
 
@@ -317,9 +320,9 @@ celular e do tablet").
 ### À mão, pelo Live Server
 
 - **Recarregar no meio da página:** volta ao topo.
-- **Topo:** o texto entra em sequência, a maquete escurece até o entardecer e as
-  janelas acendem uma a uma. O mouse gira a maquete de leve. Os dois botões cabem na
-  primeira tela.
+- **Topo:** a pousada aparece logo, já acesa, e o texto entra em sequência assim que a
+  letra chega. Primeiro a pousada é uma imagem; o 3D toma o lugar dela sem que se note, e a pousada passa a balançar
+  devagar, sozinha, com água, fumaça, vento, fogo e vaga-lumes. O mouse não mexe nela. Os dois botões cabem na primeira tela.
 - **O problema:** a pousada chega apagada, com as situações em cinza, e se acende
   sozinha uma vez, com as cinco soluções. Depois disso quem manda é o interruptor,
   com o mouse, o dedo, Enter ou Espaço.
@@ -430,6 +433,7 @@ A maquete em 3D ([decisão](decisoes/maquete-em-3d.md)):
 | `node scripts/tresd/gerar.cjs` | refaz o `assets/tresd/maquete.js` a partir do modelo e diz o peso. Para se passar de 200 KB compactados. Com `--conferir`, só diz se está em dia |
 | `node scripts/tresd/imagens.cjs` | refaz as fotos da maquete, com a mesma câmera de cada cena |
 | `node scripts/tresd/provar.cjs` | mede os quadros por segundo de cada cena, no computador e num celular simulado, e confere o freio: parada fora da tela, perda da placa de vídeo, arquivo que não chega e a troca pela imagem |
+| `node scripts/tresd/carregar.cjs` | mede quanto o 3D do topo leva para aparecer, etapa por etapa, no computador e num celular simulado, com a internet limitada. Com `--pasta`, mede outra cópia, para comparar |
 
 Os textos das duas versões da página: `node scripts/conferir/textos-da-versao-1.cjs <pasta da versão 1>`
 diz o que saiu e o que entrou. A resposta certa é "Nada perdido, nada inventado".
@@ -628,11 +632,16 @@ O passo a passo de quando o ramo for liberado está em
   não quebra (`\u2011` no dicionário), para não sobrar "lock-" no fim da linha.
 - **`chegada.js` é o último** script do sistema: sem o aviso dele, a página tira
   a classe `js` depois de 1 s e mostra tudo parado.
-- **A Montserrat vem do Google Fonts:** sem internet, muda a letra do texto.
+- **A Montserrat mora em `assets/fontes/`** e é pedida pelo `tema/letra.css`. Não voltar ao
+  Google Fonts: a página esperava por ele em branco
+  ([decisão](decisoes/pagina-leve.md)).
 - **Na impressão a maquete, os desenhos e a tela real somem.** Fica o texto.
 
 ### Da versão 2
 
+- **O 3D do topo entra igual à imagem.** Mesma câmera e janelas já acesas: a troca não
+  aparece. Até 30/12/2026 ele entrava apagado e acendia as janelas uma a uma, o que
+  parecia demora. Só a chamada final ainda acende assim.
 - **Imagem e cena ao vivo têm a mesma câmera.** A imagem só se apaga quando a tela 3D
   já desenhou. Mudou a câmera ou o modelo: refazer o arquivo 3D e as imagens, os dois,
   senão a troca dá um salto.
@@ -1033,6 +1042,21 @@ processador de dois núcleos), nos navegadores sem janela. O histórico da vers�
 | Peso por seção (`peso.cjs`) | em 1440 px, 60 quadros por segundo com a página parada em cada uma das onze seções, e 58 rolando do começo ao fim. O arquivo 3D tem 159 KB compactado |
 | Pacote do site, numa cópia temporária | site montado com 48 páginas, acessibilidade sem violação e 144 conferências certas. A maquete roda dentro do site, em `/stay` e `/en/stay`. Depois da prova, a única mudança no pacote foi o texto da licença no começo do `maquete.js`. Detalhes no [LEIA-ME do pacote](site-novo/LEIA-ME.md) |
 | Fotos, olhadas em folhas, com várias por imagem | em 1440, 1366, 768 e 390 px, nos dois idiomas, com o 3D ligado: 236 fotos, nenhuma com defeito da página |
+
+### Depois da pousada realista, em 30/12/2026
+
+| O que | Resultado |
+| --- | --- |
+| Conferência (`conferir.cjs`) | 54 de 54 |
+| Firefox, 1366 e 390 px, português e inglês | 82 de 82 |
+| Varredura em nove larguras (`varrer.cjs`) | nenhum achado |
+| Maquete (`tresd/provar.cjs`) | de 53 a 60 quadros por segundo no computador e de 56 a 60 no celular simulado; o freio passou nas 8 provas |
+| Peso por seção (`peso.cjs`), 1440 px | de 58 a 60 quadros por segundo com a página parada, e 53 rolando. O arquivo 3D tem 167 KB compactado |
+| Carregamento (`tresd/carregar.cjs`), computador | com o computador livre, a pousada aparece em 0,7 s e o 3D fica pronto em 2 s. Com outro programa pesado aberto, até 2 s e até 6 s |
+
+A janela que muda de tamanho falhou uma vez, junto com outro teste, e passou sozinha. Não
+rodaram de novo depois desta mudança: as 83 larguras, o WebKit e a prova do pacote dentro do
+site.
 
 ### O que precisou repetir
 

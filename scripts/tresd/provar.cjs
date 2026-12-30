@@ -38,7 +38,8 @@ async function novaPagina(nav, site, { largura = 1366, altura = 800, escala = 1,
   await p.goto(site.url, { waitUntil: 'load' });
   return p;
 }
-const acordar = (p, ms = 15000) => p.waitForFunction(() => document.querySelector('.palco--vivo'), { timeout: ms }).then(() => true, () => false);
+// Entrou: está ligada, ou já desenhou e saiu antes de a página terminar de carregar (aparelho lento)
+const acordar = (p, ms = 15000) => p.waitForFunction(() => document.querySelector('.palco--vivo') || window.__q.length > 0, { timeout: ms }).then(() => true, () => false);
 const rolar = (p, seletor, bloco = 'center') => p.evaluate((s, b) => document.querySelector(s).scrollIntoView({ block: b, behavior: 'instant' }), seletor, bloco);
 
 async function medir(nav, site, nome, opcoes) {
@@ -70,7 +71,8 @@ const casos = {
   },
   async 'a placa de vídeo cai: fica a imagem'(nav, site) {
     const p = await novaPagina(nav, site); await acordar(p); await esperar(600);
-    await p.evaluate(() => document.querySelector('.palco__tela').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await esperar(1200);
+    const havia = await p.evaluate(() => { const t = document.querySelector('.palco__tela'); if (t) t.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); return !!t; });
+    if (!havia) return [false, 'a maquete não estava ligada: computador ocupado? Repetir com ele livre', p]; await esperar(1200);
     const e = await estado(p); return [e.vivo === 0 && e.tela === 0 && e.foto === '1', JSON.stringify(e), p];
   },
   async 'aparelho que não acompanha: perde definição e depois dá lugar à imagem'(nav, site) {

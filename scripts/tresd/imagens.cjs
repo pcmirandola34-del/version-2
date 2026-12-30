@@ -7,7 +7,7 @@
 // quadro de lá muda de formato conforme o aparelho, e a imagem não pode aparecer cortada.
 // São três famílias: a imagem de espera de cada cena ao vivo (é a que fica quando não
 // há 3D), as duas do interruptor (apagada e acesa) e as três de "Para quem". Rodar
-// depois de mexer em modelo.js, cena.js ou perfis.js, junto com o gerar.cjs.
+// depois de mexer em modelo.js, texturas.js, cena.js ou perfis.js, junto com o gerar.cjs.
 const fs = require('fs'); const path = require('path');
 const { abrir, PROJETO } = require('../chrome.cjs');
 const PASTA = path.join(PROJETO, 'assets', 'tresd');
@@ -27,7 +27,7 @@ const PERFIS = ['uma', 'varias', 'rede'].map((q) => [`${q}-800`, q, 400, 270, 2]
     await p.evaluate(() => document.fonts.load('800 54px Montserrat').then(() => document.fonts.ready));
     await p.addScriptTag({ content: codigo });
     const gravar = (n, url) => { const b = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(PASTA, n + '.webp'), b); console.log(`${(n + '.webp').padEnd(22)} ${(b.length / 1000).toFixed(0)} KB`); };
-    for (const c of CENAS.filter(quer)) gravar(c[0], await p.evaluate((e, w, h, d, folga = 1) => { const cv = document.createElement('canvas'); const m = M3.criar(cv, { sombra: 4096, dpr: d, folga }); m.tamanho(w, h, d); m.ir(e, true); m.quadro(0.0001, true); m.quadro(0.0001, true); const u = cv.toDataURL('image/webp', 0.84); m.destruir(); return u; }, ...c.slice(1)));
+    for (const c of CENAS.filter(quer)) gravar(c[0], await p.evaluate((e, w, h, d, folga = 1) => { const cv = document.createElement('canvas'); const m = M3.criar(cv, { sombra: 4096, dpr: d, folga }); m.tamanho(w, h, d); m.ir(e, true); m.quadro(0.0001, true); m.quadro(0.0001, true); const u = cv.toDataURL('image/webp', 0.45); m.destruir(); return u; }, ...c.slice(1)));
     for (const c of PERFIS.filter(quer)) gravar(c[0], await p.evaluate((q, w, h, d) => M3.perfil(document.createElement('canvas'), q, w, h, d), ...c.slice(1)));
   } finally { await nav.close(); }
 })();

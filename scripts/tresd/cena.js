@@ -8,7 +8,8 @@ import {
   HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, RingGeometry,
   Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
-import { CORES, Pecas, arvore, bangalo, bloco, cabana, chale, materiais, placa, recepcao, retangulo } from './modelo.js';
+import { CORES, Pecas, arvore, bangalo, bloco, cabana, capim, carro, ceuForca, chale, espreguicadeira, fogueira, gramado, guardaSol, lavanda, materiais, placa, poltrona, recepcao, retangulo, vento } from './modelo.js';
+import { sorteio } from './texturas.js';
 
 /* ── Os estados ──
    olho e alvo: a câmera. sol: de onde vem a luz. luz: cor e força dela. ceu: a luz de
@@ -17,13 +18,13 @@ import { CORES, Pecas, arvore, bangalo, bloco, cabana, chale, materiais, placa, 
    a largura em janela quase quadrada (o topo no celular, "Um dia" no computador), em que
    as pontas da maquete saem da tela para as casas não ficarem miúdas */
 export const ESTADOS = {
-  topo:        { olho: [0, 11.5, 27], alvo: [0, 1.4, 0], sol: [-14, 8, 11], cor: '#ffbf9c', luz: 2.6, ceu: 1.1, roxa: 2.6, janelas: 1.25, largura: 29, estreita: 18.5, altura: 10, vivo: 1 },
+  topo:        { olho: [0, 7.4, 27], alvo: [0, 1.95, 0], sol: [-14, 8, 11], cor: '#ffbf9c', luz: 2.6, ceu: 1.1, roxa: 2.6, janelas: 1.25, largura: 26.8, estreita: 18, altura: 9.6, vivo: 1 },
   canais:      { olho: [-7, 13, 24], alvo: [0, 2.4, 0], sol: [-12, 11, 12], cor: '#ffe3cf', luz: 3.4, ceu: 2.0, roxa: 1.2, janelas: 0.25, largura: 26.5, estreita: 23, altura: 11.6, vivo: 0.5 },
   mensagens:   { olho: [-14.4, 6.6, 15], alvo: [-7.7, 1.7, 0.8], sol: [-6, 13, 13], cor: '#fff1e4', luz: 3.2, ceu: 1.9, roxa: 1.2, janelas: 0.7, largura: 11, estreita: 9.6, altura: 7, vivo: 0.5 },
   limpeza:     { olho: [4.6, 19, 21], alvo: [0.6, 0.6, 0.2], sol: [2, 16, 11], cor: '#ffffff', luz: 3.6, ceu: 2.1, roxa: 1.0, janelas: 0, largura: 26.5, estreita: 25, altura: 11.6, vivo: 0.5 },
   tarifas:     { olho: [9.7, 11, 24], alvo: [0.9, 2.2, 0], sol: [15, 7, 11], cor: '#ffb78a', luz: 3.2, ceu: 1.4, roxa: 1.6, janelas: 0.6, largura: 26.5, estreita: 24.5, altura: 11, vivo: 0.5 },
   financeiro:  { olho: [-2.4, 9.5, 28], alvo: [0.6, 3.6, 0], sol: [8, 10, 14], cor: '#c4b0ff', luz: 2.2, ceu: 1.3, roxa: 2.8, janelas: 1.4, largura: 26.5, estreita: 25.4, altura: 12.4, vivo: 0.5 },
-  agendar:     { olho: [0, 11.5, 27], alvo: [0, 1.4, 0], sol: [9, 14, 9], cor: '#a9a2ff', luz: 1.1, ceu: 0.8, roxa: 2.8, janelas: 1.7, largura: 29, estreita: 18.5, altura: 10, vivo: 1 },
+  agendar:     { olho: [0, 7.4, 27], alvo: [0, 1.95, 0], sol: [9, 14, 9], cor: '#a9a2ff', luz: 1.1, ceu: 0.8, roxa: 2.8, janelas: 1.7, largura: 26.8, estreita: 18, altura: 9.6, vivo: 1 },
   apagada:     { olho: [-6, 11.5, 25], alvo: [0, 1.4, 0], sol: [9, 14, 9], cor: '#a4a8c8', luz: 0.6, ceu: 0.45, roxa: 0.3, janelas: 0, largura: 28, estreita: 18.5, altura: 10, vivo: 0 },
   acesa:       { olho: [-6, 11.5, 25], alvo: [0, 1.4, 0], sol: [9, 14, 9], cor: '#b8a8ff', luz: 1.5, ceu: 1.0, roxa: 3.0, janelas: 1.7, largura: 28, estreita: 18.5, altura: 10, vivo: 0 },
 };
@@ -55,7 +56,7 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false;
   gl.setPixelRatio(dpr);
-  const cena = new Scene(); const camera = new PerspectiveCamera(26, 2, 1, 120);
+  const cena = new Scene(); const camera = new PerspectiveCamera(32, 2, 1, 120);
   const m = materiais(); const mancha = manchaDeLuz();
   const mundo = new Group(); cena.add(mundo);
 
@@ -69,22 +70,48 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   const quente = new PointLight(CORES.luz, 0, 9, 1.6); quente.position.set(-1.1, 1.6, 3.4); mundo.add(quente);
 
   /* ── O terreno ── */
+  const relva = gramado(m, 46, 36); relva.position.z = 2.5; mundo.add(relva);
   const chao = new Pecas();
-  chao.por_(m.borda, placa(27.4, 13.2, 0.5, 2.6, 0.1), { y: -0.62 });
-  chao.por_(m.chao, placa(26.8, 12.6, 0.3, 2.4, 0.08), { y: -0.3 });
-  // Os caminhos: da entrada à recepção e dela a cada unidade
-  const trilha = (x1, z1, x2, z2, w = 0.72) => {
+  // Os caminhos de pedra: da entrada à recepção e dela a cada unidade
+  const trilha = (x1, z1, x2, z2, w = 0.78) => {
     const c = Math.hypot(x2 - x1, z2 - z1);
-    chao.por_(m.caminho, placa(c + w, w, 0.06, w / 2, 0.02), { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(z2 - z1, x2 - x1) });
+    chao.por_(m.caminho, placa(c + w, w, 0.06, 0.12, 0.015), { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(z2 - z1, x2 - x1) });
   };
-  trilha(-1.1, 2.4, -1.1, 5.7, 1.1); trilha(-10.2, 4.3, 9.6, 4.3); trilha(-8.7, 3.6, -8.7, 4.3); trilha(-4.9, 0.9, -4.9, 4.3); trilha(5.3, 1.1, 5.3, 4.3); trilha(9.6, 3.6, 9.6, 4.3);
-  // A piscina
-  chao.por_(m.deck, placa(3.3, 2, 0.12, 0.5, 0.03), { x: 2.3, z: 3 - 0.35 });
-  const arvores = [[-12.2, -3.6, 1.15, 0], [-10.6, -4.8, 0.95, 0], [-7, -4.9, 1.2, 0], [-2.9, -5, 1.05, 0], [2.6, -4.9, 1.2, 0], [4.2, -5.2, 0.9, 0], [8, -4.7, 1.25, 0], [10.4, -4.2, 0.95, 0], [12.2, -2.8, 1.1, 0],
-    [-12.3, 1.2, 0.8, 1], [-11.9, 4.4, 0.9, 1], [-6.6, 2.9, 0.62, 1], [-3.2, 3.2, 0.55, 1], [7.4, 2.9, 0.6, 1], [12.3, 3.9, 0.95, 1], [12.4, 0.8, 0.75, 1], [-6.7, 5.4, 0.55, 1], [4, 5.5, 0.55, 1], [7.4, 5.3, 0.6, 1], [-3, 5.5, 0.5, 1]];
+  trilha(-1.1, 2.4, -1.1, 15, 1.15); trilha(-10.2, 4.35, 9.6, 4.35); trilha(-8.7, 3.6, -8.7, 4.3); trilha(-4.9, 0.9, -4.9, 4.3); trilha(5.0, 1.1, 5.0, 4.3); trilha(9.6, 3.4, 9.6, 4.3);
+  // A piscina, com a borda de pedra, e o que há em volta
+  chao.por_(m.deck, placa(4.1, 2.05, 0.1, 0.05, 0.02), { x: 2.55, z: 2.82 });
+  for (const [x, z, w, d] of [[1.8, 1.99, 2.5, 0.18], [1.8, 3.65, 2.5, 0.18], [0.64, 2.82, 0.18, 1.5], [2.96, 2.82, 0.18, 1.5]]) chao.por_(m.pedra, placa(w, d, 0.16, 0.04, 0.02), { x, z });
+  for (const z of [2.6, 2.86]) chao.por_(m.metal, new CylinderGeometry(0.018, 0.018, 0.42, 8), { x: 0.7, y: 0.3, z }).por_(m.metal, new CylinderGeometry(0.018, 0.018, 0.24, 8), { x: 0.8, y: 0.5, z, rz: Math.PI / 2 });
+  espreguicadeira(chao, m, { x: 3.9, y: 0.1, z: 2.3, ry: Math.PI }); espreguicadeira(chao, m, { x: 3.9, y: 0.1, z: 3.35, ry: Math.PI }); guardaSol(chao, m, { x: 4.15, y: 0.1, z: 2.82 });
+  // A fogueira, com as cadeiras em volta
+  const FOGO = [-3.05, 2.75]; fogueira(chao, m, { x: FOGO[0], z: FOGO[1] });
+  chao.por_(m.caminho, new CylinderGeometry(1.25, 1.25, 0.05, 28), { x: FOGO[0], y: 0.01, z: FOGO[1] });
+  for (const a of [2.5, 3.5, 4.6]) poltrona(chao, m, { x: FOGO[0] + Math.sin(a) * 0.95, z: FOGO[1] + Math.cos(a) * 0.82, ry: a + Math.PI, s: 0.95 });
+  // O carro de quem já chegou
+  chao.por_(m.pedra, placa(1.5, 2.9, 0.04, 0.2, 0.01), { x: 6.75, z: 2.45 });
+  const veiculo = carro(m); veiculo.position.set(6.75, 0.03, 2.45); veiculo.rotation.y = -Math.PI / 2 + 0.05; veiculo.scale.setScalar(0.9); mundo.add(veiculo);
+
+  const arvores = [[-12.6, -3.4, 1.2, 0], [-10.9, -4.9, 1.05, 0], [-9, -5.9, 1.3, 0], [-7, -4.7, 1.2, 0], [-5.2, -6.4, 1.35, 0], [-2.9, -5.2, 1.2, 0], [-0.6, -6.6, 1.45, 0], [2.6, -4.9, 1.25, 0], [4.4, -6, 1.3, 0], [6.6, -5.4, 1.1, 0], [8.2, -4.7, 1.3, 0], [10.4, -4.6, 1.05, 0], [12.4, -3.2, 1.2, 0], [14.2, -4.6, 1.3, 0], [-14.6, -4.8, 1.35, 0], [-14.4, -0.6, 1, 0], [14.6, -0.4, 0.95, 0],
+    [-12.3, 1.2, 0.8, 1], [-11.9, 3.7, 0.9, 1], [-6.75, 2.6, 0.6, 1], [12.3, 3.5, 0.95, 1], [12.6, 0.6, 0.8, 1], [-6.4, 5.4, 0.5, 1], [3.4, 5.4, 0.5, 1], [7.4, 5.35, 0.55, 1], [-3.2, 5.45, 0.45, 1], [-2.1, 0.95, 0.42, 1], [3.95, 0.7, 0.45, 1], [7.35, -0.4, 0.5, 1], [-6.9, -1.6, 0.6, 1]];
   arvores.forEach(([x, z, s, tipo], i) => arvore(chao, m, { x, z, s, tipo, giro: i * 1.7 }));
+  // Lavanda ao longo dos caminhos, e capim solto onde não há nada
+  for (const [x1, z1, x2, z2, n] of [[-1.95, 4.95, -2.7, 4.95, 3], [-0.25, 4.95, 2.6, 4.95, 9], [-9.6, 4.98, -7.2, 4.98, 7], [4.4, 4.98, 6.6, 4.98, 6], [8.6, 4.98, 10.8, 4.98, 6], [-2, 5.3, -2, 6.6, 4], [-0.2, 5.5, -0.2, 6.6, 4], [-0.15, 2.95, -0.15, 3.65, 3], [-5.55, 1.3, -5.55, 3.6, 6]]) for (let i = 0; i < n; i++) lavanda(chao, m, { x: x1 + ((x2 - x1) * i) / (n - 1), z: z1 + ((z2 - z1) * i) / (n - 1), s: 0.72 + (i % 3) * 0.1, giro: i * 2.1 });
+  const livre = (x, z) => !(Math.abs(z - 4.35) < 0.55 || (Math.abs(x + 1.1) < 0.75 && z > 2) || (Math.abs(x + 4.9) < 0.55 && z > 0) || (Math.abs(x - 5) < 0.55 && z > 0) || (x > 0.3 && x < 4.8 && z > 1.6 && z < 4) || (Math.abs(x - 6.75) < 0.85 && z > 0.9 && z < 4) || Math.hypot(x - FOGO[0], z - FOGO[1]) < 1.35 || (z < 3.4 && z > -4 && x > -11 && x < 12 && !(z > 1.6 && x > -4 && x < 7)));
+  const solto = sorteio(77); const pontos = []; for (let i = 0; i < 1500; i++) { const x = (solto() - 0.5) * 31; const z = -5 + solto() * 13.5; const s = 0.7 + solto() * 0.8; if (livre(x, z)) pontos.push([x, z, s]); }
+  const relvado = new Pecas(); capim(relvado, m, pontos); mundo.add(relvado.grupo(false)); // o capim não faz sombra: custava caro e mal se via
   mundo.add(chao.grupo());
-  const agua = new Mesh(placa(2.7, 1.45, 0.05, 0.38, 0.01), m.agua); agua.position.set(2.3, 0.11, 2.65); mundo.add(agua);
+  const agua = new Mesh(new PlaneGeometry(2.2, 1.55), m.agua); agua.rotation.x = -Math.PI / 2; agua.position.set(1.8, 0.115, 2.82); agua.receiveShadow = true; mundo.add(agua);
+  const reflexo = m.agua.emissiveMap = m.agua.bumpMap.clone(); m.agua.bumpMap.repeat.set(1.6, 1.2); reflexo.repeat.set(1.3, 0.95);
+
+  /* ── O varal de luzes, da varanda da recepção até a piscina ── */
+  const varal = new Pecas(); const fios = [[3.4, 2.05, 1.95], [4.62, 1.75, 3.75], [0.52, 1.75, 3.8], [0.95, 2.05, 1.95]];
+  for (const i of [1, 2]) varal.por_(m.madeira, new CylinderGeometry(0.03, 0.035, 1.8, 7), { x: fios[i][0], y: 0.9, z: fios[i][2] });
+  for (let i = 0; i < 3; i++) for (let k = 0; k <= 9; k++) {
+    const em = (q) => fios[i].map((a, j) => a + (fios[i + 1][j] - a) * q - (j === 1 ? Math.sin(q * Math.PI) * 0.3 : 0)); const a = em(k / 9);
+    if (k < 9) { const b = em((k + 1) / 9); const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const c = d.length(); varal.por_(m.escuro, new CylinderGeometry(0.008, 0.008, c, 3).rotateZ(-Math.PI / 2).translate(c / 2, 0, 0), { x: a[0], y: a[1], z: a[2], ry: -Math.atan2(d.z, d.x), rz: Math.asin(d.y / c) }); }
+    if (k && k < 9) varal.por_(m.lampada, new SphereGeometry(0.045, 8, 6), { x: a[0], y: a[1] - 0.06, z: a[2] });
+  }
+  mundo.add(varal.grupo(false));
 
   /* ── As unidades ── */
   const feitas = [
@@ -114,11 +141,30 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   for (const [x, z] of luzes) {
     poste.por_(m.escuro, new CylinderGeometry(0.035, 0.045, 0.55, 6), { x, y: 0.27, z });
     const mat = new MeshStandardMaterial({ color: CORES.claro, emissive: CORES.luz, emissiveIntensity: 0 });
-    const b = new Mesh(new SphereGeometry(0.1, 12, 8), mat); b.position.set(x, 0.6, z);
+    const b = new Mesh(new SphereGeometry(0.075, 12, 8), mat); b.position.set(x, 0.6, z);
     const l = new Mesh(new PlaneGeometry(2.6, 2.6), luzBase.clone()); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.1, z); l.renderOrder = 2;
     mundo.add(b, l); lampadas.push({ b, l, v: 0, x });
   }
   mundo.add(poste.grupo());
+
+  /* ── As pequenas animações: fumaça, fogo e vaga-lumes ──
+     Andam pelo relógio, em roda: não têm começo, e a imagem de espera já as mostra */
+  const sopro = (cor, aditivo) => { const s = new Sprite(new SpriteMaterial({ map: mancha, color: cor, transparent: true, depthWrite: false, ...(aditivo ? { blending: AdditiveBlending } : {}) })); s.renderOrder = 4; mundo.add(s); return s; };
+  const fumaca = [0, 1, 2, 3, 4, 5, 6].map(() => sopro('#b9afcf'));
+  const chamas = [0, 1, 2, 3, 4, 5].map((i) => sopro(i % 2 ? '#ff7a2c' : '#ffc061', true));
+  const clarao = new Mesh(new PlaneGeometry(4.6, 4.6), new MeshBasicMaterial({ map: mancha, color: '#ff8a3c', transparent: true, blending: AdditiveBlending, depthWrite: false })); clarao.rotation.x = -Math.PI / 2; clarao.position.set(FOGO[0], 0.12, FOGO[1]); clarao.renderOrder = 2; mundo.add(clarao);
+  const vagalumes = Array.from({ length: 12 }, (_, i) => { const s = sopro('#ffe08a', true); s.casa = [-10.5 + i * 1.95, 0.7 + (i % 4) * 0.35, 4.9 + (i % 3) * 0.7]; return s; });
+  function animar(noite) {
+    vento.value = relogio;
+    m.agua.bumpMap.offset.set(relogio * 0.018, relogio * 0.012); reflexo.offset.set(-relogio * 0.012, relogio * 0.02);
+    fumaca.forEach((s, i) => {
+      const q = (relogio * 0.11 + i / fumaca.length) % 1; const u = unidades[3];
+      s.position.set(u.x + 0.95 + q * q * 1.5 + Math.sin(relogio * 0.7 + i) * 0.08 * q, 3.75 + q * 2.1 + u.subiu * u.alto, u.g.position.z - 0.65); s.scale.setScalar(0.35 + q * 1.5); s.material.opacity = 0.26 * Math.sin(Math.min(1, q * 1.15) * Math.PI) * atual.vivo;
+    });
+    const fogo = prender(noite * 1.4); clarao.material.opacity = fogo * (0.42 + 0.06 * Math.sin(relogio * 9) + 0.04 * Math.sin(relogio * 14.3)); clarao.visible = fogo > 0.01;
+    chamas.forEach((s, i) => { const q = (relogio * 1.15 + i / chamas.length) % 1; s.position.set(FOGO[0] + Math.sin(relogio * 5 + i * 2.1) * 0.05 * (1 + q), 0.2 + q * 0.62, FOGO[1] + Math.cos(relogio * 4.2 + i * 1.7) * 0.05); s.scale.set(0.46 * (1 - q * 0.75), 0.62 * (1 - q * 0.5), 1); s.material.opacity = fogo * (1 - q) * 0.95; s.visible = fogo > 0.01; });
+    vagalumes.forEach((s, i) => { s.position.set(s.casa[0] + Math.sin(relogio * 0.35 + i * 2.4) * 0.7, s.casa[1] + Math.sin(relogio * 0.6 + i * 1.3) * 0.28, s.casa[2] + Math.cos(relogio * 0.3 + i) * 0.4); s.scale.setScalar(0.13); s.material.opacity = prender(atual.vivo * 2 - 1) * Math.max(0, Math.sin(relogio * 0.9 + i * 1.9)) ** 2; s.visible = s.material.opacity > 0.01; });
+  }
   // A ordem em que elas acendem no passo das mensagens: da entrada até o chalé
   const fila = [1, 0, 2, 3, 4, 5, 6];
 
@@ -154,9 +200,8 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   });
 
   /* ── Andamento ── */
-  let nome = 'topo'; let t = 0; let relogio = 0; let formato = 2; let mexeSombra = 2;
+  let nome = 'topo'; let t = 0; let relogio = 0; let formato = 2; let mexeSombra = 2; let devendo = false; let vez = false;
   const atual = { olho: new Vector3(), alvo: new Vector3(), sol: new Vector3(), cor: new Color(), luz: 0, ceu: 0, roxa: 0, janelas: 0, largura: 0, altura: 0, vivo: 0 };
-  const rato = { x: 0, y: 0, vx: 0, vy: 0 };
   const _v = new Vector3(); const _c = new Color(); const corLimpar = new Color('#ffffff'); const corLimpando = new Color(CORES.azul); const corPronto = new Color(CORES.ok);
 
   function aproximar(dt, ja) {
@@ -172,26 +217,27 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
     dt = Math.min(dt, 0.064); t += dt; relogio += dt;
     aproximar(dt, ja);
     const f = (v, alvo, r = 5) => (ja ? alvo : mira(v, alvo, dt, r));
-    rato.vx = f(rato.vx, rato.x, 3.5); rato.vy = f(rato.vy, rato.y, 3.5);
 
     // Câmera: a distância que faz o pedaço pedido caber na janela
     const meia = Math.tan((camera.fov * Math.PI) / 360);
     const dist = Math.max(atual.altura / (2 * meia), atual.largura / (2 * meia * formato)) * folga;
     _v.copy(atual.olho).sub(atual.alvo).normalize();
     camera.position.copy(atual.alvo).addScaledVector(_v, dist); camera.lookAt(atual.alvo);
-    mundo.rotation.y = rato.vx * 0.13 + Math.sin(relogio * 0.32) * 0.045 * atual.vivo;
-    mundo.rotation.x = rato.vy * 0.035;
+    // Um balanço lento, sozinho: a maquete não segue o mouse
+    mundo.rotation.y = Math.sin(relogio * 0.32) * 0.045 * atual.vivo;
 
     // Luz
     sol.position.copy(atual.sol).multiplyScalar(1.6); sol.color.copy(atual.cor); sol.intensity = atual.luz;
-    ceu.intensity = atual.ceu; roxa.intensity = atual.roxa;
+    ceu.intensity = atual.ceu * 1.55; roxa.intensity = atual.roxa;
 
     const fin = nome === 'financeiro'; const limpa = nome === 'limpeza'; let mexeu = mexeSombra > 0;
     for (const u of unidades) {
-      const acende = nome === 'topo' || nome === 'agendar' ? (ja || t > 0.35 + u.ordem * 0.28 ? 1 : 0) : 1;
+      // Só na chamada final as janelas acendem uma a uma: no topo a cena já entra acesa,
+      // como a imagem que ela substitui
+      const acende = nome === 'agendar' ? (ja || t > 0.35 + u.ordem * 0.28 ? 1 : 0) : 1;
       u.acesa = f(u.acesa, acende, 4);
       const j = atual.janelas * u.acesa;
-      u.casa.vidro.emissiveIntensity = j; u.poca.material.opacity = prender(j * 0.2, 0, 0.42) * (1 - u.subiu); u.poca.visible = u.poca.material.opacity > 0.004;
+      u.casa.vidro.emissiveIntensity = j * 1.15; u.poca.material.opacity = prender(j * 0.2, 0, 0.42) * (1 - u.subiu); u.poca.visible = u.poca.material.opacity > 0.004;
       const antes = u.subiu; u.subiu = f(u.subiu, fin && (ja || t > 0.25 + u.i * 0.16) ? 1 : 0, 3.4);
       if (Math.abs(antes - u.subiu) > 0.0004) mexeu = true;
       u.g.position.set(u.x, u.subiu * u.alto, u.z + (0 - u.z) * u.subiu * 0.6);
@@ -201,7 +247,8 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
       _c.copy(corLimpar); if (fase > 0) _c.lerp(corLimpando, suave(prender(fase))); if (fase > 1) _c.lerp(corPronto, suave(prender(fase - 1)));
       u.limpo = f(u.limpo, limpa ? 1 : 0, 5); u.anel.material.color.copy(_c); u.anel.material.opacity = u.limpo; u.anel.visible = u.limpo > 0.01;
     }
-    m.agua.emissiveIntensity = 0.04 + 0.4 * prender(atual.janelas + (atual.luz > 2 ? 0.8 : 0));
+    const acesas = prender(atual.janelas / 1.25) * unidades[2].acesa; m.agua.emissiveIntensity = 0.12 + 0.75 * acesas; m.lampada.emissiveIntensity = acesas * 2.6; ceuForca.value = 0.25 + atual.ceu * 0.7;
+    animar(acesas);
     quente.intensity = atual.janelas * 9 * unidades[2].acesa * (1 - unidades[2].subiu);
 
     lampadas.forEach((l, i) => {
@@ -213,15 +260,16 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
     // Porta e balão
     const porta = unidades[0].casa.porta; const antesP = porta.rotation.y;
     porta.rotation.y = f(porta.rotation.y, nome === 'mensagens' && (ja || t > 1.9) ? -1.75 : 0, 4); if (Math.abs(antesP - porta.rotation.y) > 0.001) mexeu = true;
-    balao.v = f(balao.v, nome === 'mensagens' && (ja || t > 0.5) ? 1 : 0, 6); balao.visible = balao.v > 0.01;
-    if (balao.visible) { balao.scale.setScalar(balao.v); balao.position.y = 4.1 + Math.sin(relogio * 1.5) * 0.08; balao.pontos.forEach((p, i) => p.scale.setScalar(1 + 0.28 * Math.max(0, Math.sin(relogio * 4 - i * 0.7)))); mexeu = true; }
+    const antesB = balao.v; balao.v = f(balao.v, nome === 'mensagens' && (ja || t > 0.5) ? 1 : 0, 6); balao.visible = balao.v > 0.01;
+    if (balao.visible) { balao.scale.setScalar(balao.v); balao.position.y = 4.1 + Math.sin(relogio * 1.5) * 0.08; balao.pontos.forEach((p, i) => p.scale.setScalar(1 + 0.28 * Math.max(0, Math.sin(relogio * 4 - i * 0.7)))); }
+    if (Math.abs(antesB - balao.v) > 0.001) mexeu = true;
 
     for (const c of cartoes) {
-      c.v = nome === 'canais' ? (ja ? 1 : prender((t - c.atraso) / 1.15)) : f(c.v, 0, 7); c.g.visible = c.v > 0.01;
+      const antesC = c.v; c.v = nome === 'canais' ? (ja ? 1 : prender((t - c.atraso) / 1.15)) : f(c.v, 0, 7); c.g.visible = c.v > 0.01; if (Math.abs(antesC - c.v) > 0.0005) mexeu = true;
       if (!c.g.visible) continue;
       const p = nome === 'canais' ? 1 - (1 - c.v) ** 3 : 1;
       c.g.position.lerpVectors(c.de, c.para, p); c.g.position.y += Math.sin(p * Math.PI) * 1.4 + Math.sin(relogio * 1.3 + c.fase) * 0.07 * p;
-      c.g.rotation.set(-0.12, -0.3 + (1 - p) * 2.6, (1 - p) * 0.5); c.g.scale.setScalar(nome === 'canais' ? Math.min(1, c.v * 4) : c.v); mexeu = true;
+      c.g.rotation.set(-0.12, -0.3 + (1 - p) * 2.6, (1 - p) * 0.5); c.g.scale.setScalar(nome === 'canais' ? Math.min(1, c.v * 4) : c.v);
     }
 
     for (const d of diarias) {
@@ -234,9 +282,11 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
       d.s.position.set(d.u.x + (d.u.larga ? -1.1 : 0), d.u.casa.altura + 0.35, d.u.z);
     }
 
-    // A sombra só é refeita quando algo que faz sombra se mexe
+    // A sombra só é refeita quando algo que faz sombra se mexe de verdade: o balanço do
+    // cartão já pousado e do balão não conta. E, no caminho, quadro sim, quadro não
     const e = ESTADOS[nome]; if (Math.abs(atual.sol.x - e.sol[0]) + Math.abs(atual.sol.y - e.sol[1]) > 0.02) mexeu = true;
-    if (mexeu || ja) gl.shadowMap.needsUpdate = true; if (mexeSombra > 0) mexeSombra--;
+    if (mexeu) devendo = true; vez = !vez;
+    if (ja || (devendo && vez)) { gl.shadowMap.needsUpdate = true; devendo = false; } if (mexeSombra > 0) mexeSombra--;
     gl.render(cena, camera);
   }
 
@@ -249,8 +299,15 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   return {
     ir(novo, ja) { if (!ESTADOS[novo] || (novo === nome && !ja)) return; nome = novo; t = 0; mexeSombra = 2; if (ja) quadro(0, true); },
     recomecar() { t = 0; for (const u of unidades) u.acesa = 0; },
-    mouse(x, y) { rato.x = x; rato.y = y; },
-    quadro, tamanho, estado: () => nome, medidas: () => ({ chamadas: gl.info.render.calls, triangulos: gl.info.render.triangles }),
+    // Deixa a placa de vídeo aprontar os materiais por conta dela e manda as texturas uma
+    // por vez, com um respiro entre elas, sem travar a página
+    async preparar() {
+      const respiro = () => new Promise((ok) => setTimeout(ok, 0));
+      const pronto = gl.compileAsync(cena, camera);
+      for (const x of [...Object.values(m.texturas), mancha]) { await respiro(); gl.initTexture(x); }
+      await pronto;
+    },
+    quadro, tamanho, estado: () => nome, medidas: () => ({ chamadas: gl.info.render.calls, triangulos: gl.info.render.triangles, acesas: Math.min(...unidades.map((u) => u.acesa)) }),
     destruir() { cena.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); sol.shadow.map?.dispose(); gl.dispose(); },
   };
 }

@@ -1,7 +1,7 @@
 // Homio Stay: quadros por segundo da maquete do topo e do calendário, com o mouse andando
 //
 // O peso.cjs mede a página com o mouse parado. Este mede três cenas: o topo parado,
-// o topo com o mouse dando voltas (a maquete gira de leve) e o mouse passeando pelas
+// o topo com o mouse dando voltas (a maquete não o segue) e o mouse passeando pelas
 // reservas do calendário, no primeiro passo de "Um dia", com a maquete ao lado. Serve para comparar versões na mesma
 // hora: cada pasta é medida duas vezes, alternadas, e o número é a média.
 //

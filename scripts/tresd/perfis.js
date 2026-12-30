@@ -2,7 +2,7 @@
 //
 // Só serve para o imagens.cjs fotografar. Não vai para a página: lá entram as fotos.
 import { ACESFilmicToneMapping, DirectionalLight, Group, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
-import { Pecas, arvore, bangalo, cabana, chale, materiais, placa, recepcao } from './modelo.js';
+import { Pecas, arvore, bangalo, cabana, chale, gramado, materiais, recepcao } from './modelo.js';
 
 export { criar } from './cena.js';
 
@@ -16,7 +16,7 @@ export function perfil(canvas, qual, w, h, dpr) {
   const roxa = new DirectionalLight('#a06bff', 1.4); roxa.position.set(12, 7, -14); cena.add(roxa);
   const ilha = (x, z, larg, fundo, casas, arvores, s = 1) => {
     const g = new Group(); const p = new Pecas();
-    p.por_(m.borda, placa(larg + 0.5, fundo + 0.5, 0.5, 1.6, 0.1), { y: -0.62 }); p.por_(m.chao, placa(larg, fundo, 0.3, 1.45, 0.08), { y: -0.3 });
+    g.add(gramado(m, larg * 1.24, fundo * 1.42)); m.lampada.emissiveIntensity = 2;
     arvores.forEach(([ax, az, as, t], i) => arvore(p, m, { x: ax, z: az, s: as, tipo: t, giro: i * 1.9 })); g.add(p.grupo());
     for (const [casa, cx, cz, ry] of casas) { casa.vidro.emissiveIntensity = 0.75; casa.grupo.position.set(cx, 0, cz); casa.grupo.rotation.y = ry; g.add(casa.grupo); }
     g.position.set(x, 0, z); g.scale.setScalar(s); cena.add(g);

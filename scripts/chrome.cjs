@@ -24,6 +24,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const zlib = require('zlib');
 
 // A raiz do projeto, onde este arquivo mora, e a pasta da página que a ferramenta
 // olha (RAIZ): a mesma, a não ser que se peça outra cópia
@@ -104,8 +105,10 @@ const TIPOS = {
  * Serve a pasta do projeto numa porta livre, como a Vercel serviria. Do disco
  * (file://) o Chrome barra a letra do grifo, por ser de outra "origem".
  * Devolve { url, fechar }. A porta é sorteada: várias ferramentas rodam juntas.
+ * Com compactar: true, os textos (HTML, CSS, JavaScript) vão em gzip, para quem mede
+ * o tempo de carregar com a internet limitada.
  */
-function servir(pasta = RAIZ) {
+function servir(pasta = RAIZ, { compactar = false } = {}) {
   const servidor = http.createServer((pedido, resposta) => {
     let caminho = decodeURIComponent(pedido.url.split('?')[0]);
     if (caminho.endsWith('/')) caminho += 'index.html';
@@ -115,7 +118,13 @@ function servir(pasta = RAIZ) {
       resposta.end('não achei');
       return;
     }
-    resposta.writeHead(200, { 'content-type': TIPOS[path.extname(arquivo).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    const tipo = TIPOS[path.extname(arquivo).toLowerCase()] || 'application/octet-stream';
+    if (compactar && /^text|json|svg/.test(tipo)) {
+      resposta.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-store', 'content-encoding': 'gzip' });
+      resposta.end(zlib.gzipSync(fs.readFileSync(arquivo)));
+      return;
+    }
+    resposta.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-store' });
     fs.createReadStream(arquivo).pipe(resposta);
   });
   return new Promise((ok) => {

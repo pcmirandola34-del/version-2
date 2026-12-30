@@ -55,7 +55,7 @@ O instalador:
 | `components/homio-stay/estilo.css` | o estilo da landing, numa folha só: as cores, o layout, o sistema de interface e o que é só do celular |
 | `components/homio-stay/interface/` | o movimento da página: um arquivo por comportamento e o `index.js`, que liga e desliga todos. Dois deles criam elementos: o `maquete.js` cria a tela do 3D, e o `celular.js`, só no celular, os botões dos planos e o atalho de agendar |
 | `i18n/homioStay.ts` | os textos em português e inglês |
-| `public/homio-stay/maquete.js` | a maquete 3D da pousada, com as partes usadas da biblioteca three.js (licença MIT, com o aviso dentro do arquivo). A página só pede este arquivo depois de pronta |
+| `public/homio-stay/maquete.js` | a maquete 3D da pousada, com as partes usadas da biblioteca three.js (licença MIT, com o aviso dentro do arquivo). A página pede este arquivo assim que o movimento dela liga, sem segurar o texto |
 | `public/homio-stay/*.webp` | as imagens: as fotos da maquete, uma por cena e em dois tamanhos, que aparecem antes do 3D ou no lugar dele; a tela real do financeiro, em dois tamanhos; e a reprodução dela em inglês (`financeiro-en-*.webp`), que só a `/en/stay` usa |
 
 São 56 arquivos. A letra é só a Montserrat, que o site já tem.
