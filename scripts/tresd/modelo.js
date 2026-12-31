@@ -43,18 +43,20 @@ export function materiais() {
   m.tabua = novo('#a98a6c', t.tabuas, 0.62);
   m.tabua2 = novo('#75604f', t.tabuas, 0.62);
   m.deck = novo('#a08b76', t.tabuas, 0.8);
-  m.madeira = novo('#7f6550', t.tabuas, 1.4);
+  m.madeira = novo('#7f6550', t.veio, 0.9);
   m.telhado = novo('#6d6a78', t.telhas, 0.55, 2.6);
   m.telhado2 = novo('#565059', t.telhas, 0.55, 2.6);
   m.pedra = novo('#a39a92', t.pedra, 0.6, 3);
   m.caminho = novo('#a59c94', t.piso, 0.62);
-  m.tronco = novo('#5b4637', t.tabuas, 1.2);
+  m.tronco = novo('#5b4637', t.veio, 0.9);
   m.escuro = new MeshStandardMaterial({ color: '#1c1b20', roughness: 0.45, metalness: 0.55 });
+  m.pneu = new MeshLambertMaterial({ color: '#141318' });
   m.metal = reflete(new MeshStandardMaterial({ color: '#c9ccd4', roughness: 0.35, metalness: 0.5 }), 0.45);
   m.tecido = new MeshLambertMaterial({ color: '#efe9df' });
+  m.listra = new MeshLambertMaterial({ color: '#8f7bbd' });
   m.barro = new MeshLambertMaterial({ color: '#a35f42' });
   m.lampada = new MeshStandardMaterial({ color: '#fff3dc', emissive: CORES.luz, emissiveIntensity: 0 });
-  m.agua = new MeshStandardMaterial({ color: '#0d3f63', roughness: 0.06, bumpMap: t.agua, bumpScale: 1.2, emissive: '#2f8fe0', emissiveMap: t.agua, emissiveIntensity: 0.5 });
+  m.agua = new MeshStandardMaterial({ color: '#0d3f63', roughness: 0.06, bumpMap: t.agua, bumpScale: 0.3, emissive: '#2f8fe0', emissiveMap: t.agua, emissiveIntensity: 0.5 });
   reflete(m.agua, 0.06);
 
   m.folha = new MeshLambertMaterial({ map: t.folhas, vertexColors: true, alphaTest: 0.35, alphaToCoverage: true, side: DoubleSide });
@@ -221,15 +223,16 @@ function cartas(lista) {
 }
 
 function pinheiro(semente) {
-  const r = sorteio(semente); const lista = []; const andares = 14;
+  const r = sorteio(semente); const lista = []; const andares = 18;
   for (let i = 0; i < andares; i++) {
-    const t = i / (andares - 1); const raio = (1.02 * (1 - t) ** 0.86 + 0.13) * (0.86 + r() * 0.28); const y = 0.55 + t * 2.75; const quantas = 8 - Math.round(t * 3); const gira = r() * 7;
+    const t = i / (andares - 1); const raio = (1.02 * (1 - t) ** 0.86 + 0.13) * (0.86 + r() * 0.28); const y = 0.55 + t ** 0.94 * 2.75; const quantas = 8 - Math.round(t * 4); const gira = r() * 7;
     for (let k = 0; k < quantas; k++) {
-      const a = gira + (k / quantas) * Math.PI * 2 + (r() - 0.5) * 0.35; const cai = 0.42 - t * 0.75 + (r() - 0.5) * 0.2; const c = Math.cos(a); const s = Math.sin(a); const comp = raio * (0.85 + r() * 0.3); const rola = (r() - 0.5) * 1.1; const larg = comp * 0.5;
+      const a = gira + (k / quantas) * Math.PI * 2 + (r() - 0.5) * 0.35; const cai = 0.42 - t * 0.75 + (r() - 0.5) * 0.2; const c = Math.cos(a); const s = Math.sin(a); const comp = raio * (0.85 + r() * 0.3); const rola = (r() - 0.5) * 1.1; const larg = comp * 0.47;
       lista.push({ o: [0, y, 0], c: [c * comp * Math.cos(cai), -comp * Math.sin(cai), s * comp * Math.cos(cai)], l: [-s * larg * Math.cos(rola), larg * Math.sin(rola), c * larg * Math.cos(rola)], n: [c * 0.72, 0.6, s * 0.72], d: 0, t0: 0.3, t1: 1.15 + t * 0.25 });
     }
   }
-  for (const a of [0, 1.05, 2.1]) lista.push({ o: [0, 3.05, 0], c: [0, 0.6, 0], l: [Math.cos(a) * 0.13, 0, Math.sin(a) * 0.13], n: [Math.cos(a) * 0.6, 0.35, 0.6], d: 0, t0: 0.8, t1: 1 });
+  // A ponta nasce no meio do último andar, para não parecer solta
+  for (const a of [0, 1.05, 2.1]) lista.push({ o: [0, 3.0, 0], c: [0, 0.62, 0], l: [Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2], n: [Math.cos(a) * 0.6, 0.35, 0.6], d: 0, t0: 0.7, t1: 1.3 });
   return cartas(lista);
 }
 
@@ -258,7 +261,7 @@ const planta = (nome, fazer) => (guardadas[nome] ||= fazer());
 export function arvore(p, m, { x, z, y = 0, s = 1, tipo = 0, giro = 0 }) {
   if (tipo === 0) {
     const v = Math.round(giro * 10) % 3;
-    p.por_(m.tronco, new CylinderGeometry(0.03, 0.11, 3, 7), { x, y: y + 1.5 * s, z, s });
+    p.por_(m.tronco, new CylinderGeometry(0.012, 0.11, 3.7, 7), { x, y: y + 1.85 * s, z, s });
     p.por_(m.folha, planta('pinheiro' + v, () => pinheiro(40 + v)), { x, y, z, s, sy: s * 1.12, ry: giro });
   } else {
     p.por_(m.folha, planta('copa', () => copa(3, 90, 0.86)), { x, y: y + 0.42 * s, z, s: s * 1.15, ry: giro });
@@ -329,6 +332,7 @@ export function cabana(m, telhado = m.telhado2) {
   janela(p, m, vidro, { x: 1.66, y: 1.2, z: -0.15, w: 1.0, h: 0.7, ry: Math.PI / 2 }); janela(p, m, vidro, { x: -1.66, y: 1.2, z: -0.15, w: 1.0, h: 0.7, ry: -Math.PI / 2 });
   // A chaminé de pedra. Dela sai a fumaça (cena.js)
   p.por_(m.pedra, bloco(0.5, 1.6, 0.5), { x: 0.95, y: 1.9, z: -0.65 }).por_(m.escuro, caixa(0.6, 0.08, 0.6), { x: 0.95, y: 3.53, z: -0.65 }).por_(m.barro, new CylinderGeometry(0.11, 0.13, 0.2, 10), { x: 0.95, y: 3.66, z: -0.65 });
+  p.por_(m.pedra, bloco(1.1, 0.12, 0.4, 0.02), { x: -0.35, z: 2.58 });
   guarda(p, m, 0.3, 2.3, 1.98, 2.3, 0.2); guarda(p, m, 1.98, 1.25, 1.98, 2.3, 0.2); guarda(p, m, -1.98, 1.25, -1.98, 2.3, 0.2);
   poltrona(p, m, { x: 0.65, y: 0.21, z: 1.68, ry: 0.15 }); poltrona(p, m, { x: 1.4, y: 0.21, z: 1.68, ry: -0.25 }); vaso(p, m, { x: -1.55, y: 0.21, z: 1.5 });
   return { grupo: p.grupo(), vidro, altura: 3.5 };
@@ -350,7 +354,7 @@ export function bangalo(m, telhado = m.telhado) {
   arandela(p, m, -0.44, 1.6, 1.12);
   janela(p, m, vidro, { x: 1.56, y: 1.42, z: -0.2, w: 1.2, h: 0.72, ry: Math.PI / 2 }); janela(p, m, vidro, { x: -1.56, y: 1.42, z: -0.2, w: 1.2, h: 0.72, ry: -Math.PI / 2 });
   guarda(p, m, -2, 2.34, -0.7, 2.34, 0.63); guarda(p, m, 0.7, 2.34, 2, 2.34, 0.63); guarda(p, m, 2, 1.2, 2, 2.34, 0.63); guarda(p, m, -2, 1.2, -2, 2.34, 0.63);
-  p.por_(m.pedra, bloco(1.3, 0.42, 0.34, 0.02), { z: 2.56 }).por_(m.pedra, bloco(1.3, 0.22, 0.34, 0.02), { z: 2.88 });
+  for (let i = 0; i < 3; i++) p.por_(m.pedra, bloco(1.36, 0.47 - i * 0.155, 0.3, 0.02), { z: 2.52 + i * 0.29 });
   poltrona(p, m, { x: 1.3, y: 0.64, z: 1.72, ry: -0.2 }); vaso(p, m, { x: -1.65, y: 0.64, z: 1.5 });
   return { grupo: p.grupo(), vidro, altura: 3.7 };
 }
@@ -393,19 +397,29 @@ export function espreguicadeira(p, m, { x, y, z, ry = 0 }) {
 }
 
 export function guardaSol(p, m, { x, y, z }) {
-  p.por_(m.madeira, new CylinderGeometry(0.025, 0.025, 1.7, 8), { x, y: y + 0.85, z }).por_(m.pedra, new CylinderGeometry(0.2, 0.22, 0.08, 12), { x, y: y + 0.04, z });
-  const g = new CylinderGeometry(0.03, 0.98, 0.36, 8, 1, true); p.por_(m.tecido, g, { x, y: y + 1.62, z, ry: 0.2 }).por_(m.tecido, new CylinderGeometry(0.98, 0.98, 0.09, 8, 1, true), { x, y: y + 1.4, z, ry: 0.2 });
+  p.por_(m.madeira, new CylinderGeometry(0.025, 0.025, 1.9, 8), { x, y: y + 0.95, z }).por_(m.madeira, new SphereGeometry(0.05, 10, 8), { x, y: y + 1.9, z }).por_(m.pedra, new CylinderGeometry(0.2, 0.22, 0.08, 12), { x, y: y + 0.04, z });
+  // Oito gomos de cor alternada, cada um uma face reta, com a franja embaixo
+  const R = 0.84; const alto = y + 1.88; const beira = y + 1.5;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.2; const b = a + Math.PI / 4; const A = [Math.sin(a) * R, Math.cos(a) * R]; const B = [Math.sin(b) * R, Math.cos(b) * R]; const h = beira - alto; const f = h - 0.09;
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, A[0], h, A[1], B[0], h, B[1], A[0], h, A[1], A[0], f, A[1], B[0], f, B[1], A[0], h, A[1], B[0], f, B[1], B[0], h, B[1]]), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(18), 2)); g.computeVertexNormals();
+    p.por_(i % 2 ? m.tecido : m.listra, g, { x, y: alto, z });
+  }
 }
 
 export function carro(m) {
-  const p = new Pecas(); const tinta = reflete(new MeshStandardMaterial({ color: '#7f8aa6', roughness: 0.3, metalness: 0.35 }), 0.1); const vidro = reflete(new MeshStandardMaterial({ color: '#0c0d13', roughness: 0.05, metalness: 0.3 }), 0.12); const farol = new MeshStandardMaterial({ color: '#f4f6ff', roughness: 0.15, emissive: '#dfe6ff', emissiveIntensity: 0.25 }); const re = new MeshStandardMaterial({ color: '#7a1020', roughness: 0.2, emissive: '#ff2038', emissiveIntensity: 0.25 });
+  const p = new Pecas(); const tinta = reflete(new MeshStandardMaterial({ color: '#58617c', roughness: 0.32, metalness: 0.3 }), 0.1); const vidro = reflete(new MeshStandardMaterial({ color: '#0c0d13', roughness: 0.05, metalness: 0.3 }), 0.12); const farol = new MeshStandardMaterial({ color: '#f4f6ff', roughness: 0.15, emissive: '#dfe6ff', emissiveIntensity: 0.25 }); const re = new MeshStandardMaterial({ color: '#7a1020', roughness: 0.2, emissive: '#ff2038', emissiveIntensity: 0.25 });
   const perfil = (pontos, larg, q) => { const s = new Shape(); pontos.forEach(([a, b, c, d], i) => (i ? (c === undefined ? s.lineTo(a, b) : s.quadraticCurveTo(a, b, c, d)) : s.moveTo(a, b))); const g = new ExtrudeGeometry(s, { depth: larg - q * 2, bevelEnabled: true, bevelSize: q, bevelThickness: q, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -larg / 2 + q); return g; };
-  p.por_(tinta, perfil([[-1.32, 0.22], [1.3, 0.22], [1.42, 0.24, 1.42, 0.42], [1.42, 0.62, 1.2, 0.66], [0.62, 0.74], [-1.28, 0.76], [-1.44, 0.7, -1.42, 0.45], [-1.42, 0.24, -1.32, 0.22]], 1.24, 0.06));
+  p.por_(tinta, perfil([[-1.32, 0.24], [1.34, 0.24], [1.42, 0.26, 1.42, 0.4], [1.42, 0.58], [1.4, 0.68, 1.24, 0.7], [0.66, 0.77], [-1.3, 0.79], [-1.43, 0.76, -1.42, 0.55], [-1.42, 0.26, -1.32, 0.24]], 1.24, 0.05));
+  // A saia escura, as caixas das rodas, os para-choques e as portas
+  p.por_(m.escuro, caixa(2.72, 0.12, 1.2), { y: 0.22 });
+  for (const a of [-0.88, 0.88]) p.por_(m.escuro, new CylinderGeometry(0.33, 0.33, 1.262, 24), { x: a, y: 0.29, rx: Math.PI / 2 });
+  for (const l of [-1, 1]) { for (const a of [0.42, -0.42]) p.por_(m.escuro, caixa(0.014, 0.42, 0.01), { x: a, y: 0.55, z: l * 0.622 }); for (const a of [0.02, -0.8]) p.por_(m.metal, caixa(0.13, 0.025, 0.02), { x: a, y: 0.66, z: l * 0.63 }); }
   p.por_(vidro, perfil([[-1.2, 0.74], [0.68, 0.74], [0.2, 1.12, 0.06, 1.13], [-0.95, 1.14], [-1.12, 1.1, -1.2, 0.74]], 1.1, 0.05)).por_(tinta, perfil([[-1.02, 1.1], [0.1, 1.1], [0.0, 1.2, -0.12, 1.19], [-0.88, 1.2], [-1.0, 1.19, -1.02, 1.1]], 1.04, 0.04));
   for (const a of [-0.42]) p.por_(tinta, caixa(0.08, 0.42, 1.14), { x: a, y: 0.93 });
-  for (const a of [-0.88, 0.88]) for (const b of [-0.56, 0.56]) { p.por_(m.escuro, new CylinderGeometry(0.27, 0.27, 0.2, 20), { x: a, y: 0.27, z: b, rx: Math.PI / 2 }).por_(m.metal, new CylinderGeometry(0.16, 0.16, 0.21, 10), { x: a, y: 0.27, z: b, rx: Math.PI / 2 }); }
-  for (const b of [-0.44, 0.44]) p.por_(farol, caixa(0.1, 0.1, 0.26), { x: 1.4, y: 0.55, z: b }).por_(re, caixa(0.08, 0.14, 0.22), { x: -1.43, y: 0.6, z: b }).por_(tinta, bloco(0.12, 0.1, 0.12), { x: 0.5, y: 0.78, z: b * 1.6 });
-  p.por_(m.escuro, caixa(0.06, 0.14, 0.56), { x: 1.44, y: 0.42 }).por_(m.metal, caixa(0.9, 0.03, 0.04), { x: -0.45, y: 1.24, z: 0.42 }).por_(m.metal, caixa(0.9, 0.03, 0.04), { x: -0.45, y: 1.24, z: -0.42 });
+  for (const a of [-0.88, 0.88]) for (const b of [-0.565, 0.565]) { p.por_(m.pneu, new CylinderGeometry(0.27, 0.27, 0.2, 24), { x: a, y: 0.27, z: b, rx: Math.PI / 2 }).por_(m.metal, new CylinderGeometry(0.17, 0.17, 0.21, 16), { x: a, y: 0.27, z: b, rx: Math.PI / 2 }).por_(m.escuro, new CylinderGeometry(0.05, 0.05, 0.225, 10), { x: a, y: 0.27, z: b, rx: Math.PI / 2 }); }
+  for (const b of [-0.44, 0.44]) p.por_(farol, bloco(0.1, 0.12, 0.3, 0.02), { x: 1.45, y: 0.52, z: b }).por_(re, caixa(0.08, 0.14, 0.22), { x: -1.45, y: 0.6, z: b }).por_(tinta, bloco(0.12, 0.1, 0.12), { x: 0.5, y: 0.78, z: b * 1.6 });
+  p.por_(m.escuro, caixa(0.05, 0.12, 0.56), { x: 1.46, y: 0.58 }).por_(m.metal, caixa(0.055, 0.015, 0.56), { x: 1.465, y: 0.58 }).por_(m.escuro, caixa(0.06, 0.1, 0.92), { x: 1.455, y: 0.34 }).por_(m.tecido, caixa(0.02, 0.08, 0.28), { x: 1.48, y: 0.45 }).por_(m.metal, caixa(0.9, 0.03, 0.04), { x: -0.45, y: 1.24, z: 0.42 }).por_(m.metal, caixa(0.9, 0.03, 0.04), { x: -0.45, y: 1.24, z: -0.42 });
   return p.grupo();
 }
 

@@ -39,7 +39,8 @@ não sairia de CSS, e o custo foi preso por limites:
 ## O freio
 
 Se o aparelho não acompanha, a maquete perde definição em dois degraus. Se nem assim
-acompanha, ela sai e fica a imagem. Também fica a imagem, sem baixar o arquivo 3D: sem
+acompanha, entra a imagem, e a maquete tenta mais uma vez 10 segundos depois: a lentidão
+pode ter sido de outro programa. Se falhar de novo, fica a imagem até o fim da visita. Também fica a imagem, sem baixar o arquivo 3D: sem
 JavaScript, com "reduzir movimento" ligado, com economia de dados, sem placa de vídeo
 que sirva e na impressão. Parada há alguns segundos, a cena anda a meia velocidade.
 
@@ -94,6 +95,29 @@ mudar o desenho:
 
 O topo caiu de uns 21 para uns 15 milésimos de segundo por quadro (a maquete lisa leva uns
 12), e a tela de 60 quadros por segundo pede menos de 16,7.
+
+## Consertos de 31/12/2026
+
+O dono do projeto avisou que alguns objetos em 3D e alguns elementos estavam quebrados.
+Cada cena foi ampliada e olhada de perto. O que mudou:
+
+| Onde | O que estava errado | Como ficou |
+| --- | --- | --- |
+| Pinheiros | ralos, com a ponta solta do resto (efeito do corte de folhas de 30/12/2026) | cheios, com o tronco até a ponta |
+| Madeira e troncos | os veios pareciam bambu | veio próprio, fino e sem emenda |
+| Varal de luzes | os fios terminavam no ar | presos nas colunas da varanda |
+| Trilhas | piscavam onde uma cruzava a outra | cada uma numa altura, e terminam nos degraus |
+| Bangalô e cabana | a escada ficava longe da varanda, e a cabana não tinha degrau | três degraus encostados na varanda, e um na cabana |
+| Guarda-sol e carro | formas sem detalhe, difíceis de reconhecer | gomos em duas cores; grade, faróis, portas e rodas no lugar |
+| Água da piscina | relevo forte demais | ondulação mais suave |
+| "Um dia", limpeza | os anéis em volta das casas apareciam partidos | um selo sobre cada casa: a limpar, em andamento e pronta |
+| "Um dia", financeiro | as colunas atravessavam as casas, num bloco roxo só | colunas separadas, na frente das casas |
+| Quadro de chaves | a chave aparecia pela metade atrás do chaveiro | o segredo inteiro aparece embaixo |
+| Topo e chamada final | a altura da moldura vinha da foto. Ao cruzar 640 px de largura a foto troca de proporção, e a página saltava 286 px | a moldura tem altura própria |
+| Maquete parada | uma lentidão passageira a desligava até recarregar | ela tenta mais uma vez (ver "O freio") |
+
+Os pinheiros cheios e os detalhes custam cerca de 5% a mais de tempo por quadro. O arquivo
+3D continua com 167 KB em gzip.
 
 ## Cuidados de quem mexer
 

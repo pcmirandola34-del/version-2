@@ -22,10 +22,10 @@ const conta = (ok, texto) => { if (!ok) falhas += 1; console.log(`${ok ? '  ok  
 
 // Entra antes da página: conta os quadros que a maquete desenha e, se pedido, a deixa lenta
 const espiao = (demora) => {
-  window.__q = []; let guardado;
+  window.__q = []; window.__demora = demora; let guardado;
   Object.defineProperty(window, 'MaqueteStay', { configurable: true, get: () => guardado, set(v) {
     const criar = v.criar;
-    guardado = { criar(...a) { const m = criar(...a); const q = m.quadro; m.quadro = (dt, ja) => { const t = performance.now(); if (demora) while (performance.now() - t < demora); q(dt, ja); window.__q.push(t); }; window.__m = m; return m; } };
+    guardado = { criar(...a) { const m = criar(...a); const q = m.quadro; m.quadro = (dt, ja) => { const t = performance.now(); if (window.__demora) while (performance.now() - t < window.__demora); q(dt, ja); window.__q.push(t); }; window.__m = m; return m; } };
   } });
 };
 const estado = (p) => p.evaluate(() => ({ vivo: document.querySelectorAll('.palco--vivo').length, tela: document.querySelectorAll('canvas.palco__tela').length, foto: getComputedStyle(document.querySelector('.palco--topo .palco__foto')).opacity, cena: window.__m ? window.__m.estado() : null, pedido: performance.getEntriesByType('resource').some((r) => r.name.endsWith('tresd/maquete.js')) }));
@@ -79,6 +79,13 @@ const casos = {
     const p = await novaPagina(nav, site, { demora: 60 }); const entrou = await acordar(p);
     const saiu = await p.waitForFunction(() => !document.querySelector('canvas.palco__tela'), { timeout: 25000 }).then(() => true, () => false); await esperar(900);
     const e = await estado(p); return [entrou && saiu && e.foto === '1', JSON.stringify(e), p];
+  },
+  async 'lentidão que passa: entra a imagem, e a maquete volta sozinha'(nav, site) {
+    const p = await novaPagina(nav, site, { demora: 90 }); const entrou = await acordar(p);
+    const saiu = await p.waitForFunction(() => !document.querySelector('canvas.palco__tela'), { timeout: 15000 }).then(() => true, () => false);
+    await p.evaluate(() => { window.__demora = 0; });
+    const voltou = await p.waitForFunction(() => document.querySelector('.palco--vivo canvas.palco__tela'), { timeout: 15000 }).then(() => true, () => false);
+    const e = await estado(p); return [entrou && saiu && voltou, JSON.stringify({ entrou, saiu, voltou, ...e }), p];
   },
   // Com cada quadro levando um terço de segundo a maquete ficava ligada: o freio tomava todos por pausas
   async 'aparelho muito lento (3 quadros por segundo): dá lugar à imagem em até 12 s'(nav, site) {

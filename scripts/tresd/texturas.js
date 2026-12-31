@@ -39,6 +39,14 @@ function tabuas(filas = 6) {
   grao(x, 14, r); return textura(x);
 }
 
+// Só o veio, sem emenda: caibros, balaústres e troncos. Com a textura das tábuas, a emenda
+// se repetia em cada peça fina, e ela parecia bambu
+function veio() {
+  const N = 128; const x = quadro(N); const r = sorteio(31); x.fillStyle = cinza(200); x.fillRect(0, 0, N, N);
+  for (let k = 0; k < 90; k++) { x.strokeStyle = cinza(r() < 0.6 ? 150 : 228, 0.1 + r() * 0.16); x.lineWidth = 0.6 + r() * 1.4; const y = r() * N; x.beginPath(); x.moveTo(0, y); x.lineTo(N, y); x.stroke(); }
+  grao(x, 12, r); return textura(x);
+}
+
 // Telhas em fiadas que se sobrepõem. A fiada desce pelo eixo u
 function telhas() {
   const N = 256; const x = quadro(N); const r = sorteio(21); const fiadas = 8; const f = N / fiadas;
@@ -91,7 +99,7 @@ function agua() {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const a = (i / N) * V; const b = (j / N) * V;
     const p = Math.sin(a * 2 + 1.6 * Math.sin(b * 2)) + Math.sin(b * 3 + 1.4 * Math.sin(a * 3 + 1)) + Math.sin((a + b) * 2 + 1.2 * Math.sin((a - b) * 2));
-    const v = Math.pow(1 - Math.min(1, Math.abs(p) / 2.2), 3) * 215 + 40; const k = (j * N + i) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255;
+    const v = Math.pow(1 - Math.min(1, Math.abs(p) / 2.2), 2) * 130 + 62; const k = (j * N + i) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255;
   }
   x.putImageData(d, 0, 0); return textura(x);
 }
@@ -153,6 +161,6 @@ function comodos() {
 }
 
 export const pintar = () => ({
-  tabuas: tabuas(), telhas: telhas(), reboco: reboco(), grama: grama(), agua: agua(), folhas: folhas(), comodos: comodos(),
+  tabuas: tabuas(), veio: veio(), telhas: telhas(), reboco: reboco(), grama: grama(), agua: agua(), folhas: folhas(), comodos: comodos(),
   pedra: pedras([34, 26, 40, 30, 36, 24, 38, 28], 34, 82, 13, 74), piso: pedras([64, 64, 64, 64], 58, 110, 17, 66),
 });

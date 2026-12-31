@@ -4,11 +4,11 @@
 // acendem, para onde a câmera olha. Trocar de estado muda o alvo, e tudo vai até ele
 // aos poucos, a partir de onde estiver: dá para voltar no meio do caminho.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group,
-  HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, RingGeometry,
+  ACESFilmicToneMapping, AdditiveBlending, CanvasTexture, BoxGeometry, BufferAttribute, CircleGeometry, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group,
+  HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight,
   Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
-import { CORES, Pecas, arvore, bangalo, bloco, cabana, capim, carro, ceuForca, chale, espreguicadeira, fogueira, gramado, guardaSol, lavanda, materiais, placa, poltrona, recepcao, retangulo, vento } from './modelo.js';
+import { CORES, Pecas, arvore, bangalo, cabana, capim, carro, ceuForca, chale, espreguicadeira, fogueira, gramado, guardaSol, lavanda, materiais, placa, poltrona, recepcao, retangulo, vento } from './modelo.js';
 import { sorteio } from './texturas.js';
 
 /* ── Os estados ──
@@ -29,7 +29,6 @@ export const ESTADOS = {
   acesa:       { olho: [-6, 11.5, 25], alvo: [0, 1.4, 0], sol: [9, 14, 9], cor: '#b8a8ff', luz: 1.5, ceu: 1.0, roxa: 3.0, janelas: 1.7, largura: 28, estreita: 18.5, altura: 10, vivo: 0 },
 };
 
-const suave = (p) => p * p * (3 - 2 * p);
 const prender = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mira = (de, ate, dt, ritmo) => ate + (de - ate) * Math.exp(-ritmo * dt);
 
@@ -51,6 +50,15 @@ function plaquinha(texto) {
   return t;
 }
 
+// Os três selos da limpeza: a limpar, em limpeza e pronto
+function selo(fase) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 148; const x = c.getContext('2d'); const cor = ['#ffffff', CORES.azul, CORES.ok][fase];
+  x.fillStyle = cor; x.beginPath(); x.moveTo(44, 108); x.lineTo(64, 142); x.lineTo(84, 108); x.fill(); x.beginPath(); x.arc(64, 62, 56, 0, 7); x.fill();
+  x.lineCap = x.lineJoin = 'round'; x.lineWidth = 11; x.strokeStyle = fase ? '#ffffff' : '#6b6780'; x.beginPath();
+  if (fase === 2) { x.moveTo(40, 64); x.lineTo(57, 81); x.lineTo(89, 45); x.stroke(); } else if (fase === 1) { x.arc(64, 62, 26, -1.2, 3.6); x.stroke(); } else { x.arc(64, 62, 24, 0, 7); x.stroke(); }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
 export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, folga = 1 } = {}) {
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: transparente, powerPreference: 'high-performance' });
   gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
@@ -63,7 +71,7 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   /* ── Luz ── */
   const ceu = new HemisphereLight('#d9d2f2', '#2a2338', 1); cena.add(ceu);
   const sol = new DirectionalLight('#fff', 2); sol.castShadow = true;
-  sol.shadow.mapSize.set(sombra, sombra); sol.shadow.radius = 5; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.03;
+  sol.shadow.mapSize.set(sombra, sombra); sol.shadow.radius = 5; sol.shadow.bias = -0.0006; sol.shadow.normalBias = sombra < 2048 ? 0.07 : 0.035;
   Object.assign(sol.shadow.camera, { left: -17, right: 17, top: 13, bottom: -11, near: 1, far: 60 });
   cena.add(sol, sol.target);
   const roxa = new DirectionalLight('#a06bff', 3); roxa.position.set(12, 7, -14); cena.add(roxa);
@@ -73,16 +81,19 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   const relva = gramado(m, 46, 36); relva.position.z = 2.5; mundo.add(relva);
   const chao = new Pecas();
   // Os caminhos de pedra: da entrada à recepção e dela a cada unidade
+  // Cada uma um fio acima da outra: na mesma altura, as pedras riscavam nos cruzamentos
+  let andar = 0;
   const trilha = (x1, z1, x2, z2, w = 0.78) => {
     const c = Math.hypot(x2 - x1, z2 - z1);
-    chao.por_(m.caminho, placa(c + w, w, 0.06, 0.12, 0.015), { x: (x1 + x2) / 2, z: (z1 + z2) / 2, ry: -Math.atan2(z2 - z1, x2 - x1) });
+    chao.por_(m.caminho, placa(c + w, w, 0.06, 0.12, 0.015), { x: (x1 + x2) / 2, y: 0.007 * andar++, z: (z1 + z2) / 2, ry: -Math.atan2(z2 - z1, x2 - x1) });
   };
-  trilha(-1.1, 2.4, -1.1, 15, 1.15); trilha(-10.2, 4.35, 9.6, 4.35); trilha(-8.7, 3.6, -8.7, 4.3); trilha(-4.9, 0.9, -4.9, 4.3); trilha(5.0, 1.1, 5.0, 4.3); trilha(9.6, 3.4, 9.6, 4.3);
+  // As que levam às casas começam no degrau de cada uma, que está um pouco virado
+  trilha(-10.2, 4.35, 9.8, 4.35); trilha(-1.1, 2.1, -1.1, 15, 1.15); trilha(-8.17, 3.42, -8.17, 4.3); trilha(-4.7, 1.36, -4.7, 4.3); trilha(5.02, 1.2, 5.02, 4.3); trilha(9.04, 3.5, 9.04, 4.3);
   // A piscina, com a borda de pedra, e o que há em volta
   chao.por_(m.deck, placa(4.1, 2.05, 0.1, 0.05, 0.02), { x: 2.55, z: 2.82 });
   for (const [x, z, w, d] of [[1.8, 1.99, 2.5, 0.18], [1.8, 3.65, 2.5, 0.18], [0.64, 2.82, 0.18, 1.5], [2.96, 2.82, 0.18, 1.5]]) chao.por_(m.pedra, placa(w, d, 0.16, 0.04, 0.02), { x, z });
   for (const z of [2.6, 2.86]) chao.por_(m.metal, new CylinderGeometry(0.018, 0.018, 0.42, 8), { x: 0.7, y: 0.3, z }).por_(m.metal, new CylinderGeometry(0.018, 0.018, 0.24, 8), { x: 0.8, y: 0.5, z, rz: Math.PI / 2 });
-  espreguicadeira(chao, m, { x: 3.9, y: 0.1, z: 2.3, ry: Math.PI }); espreguicadeira(chao, m, { x: 3.9, y: 0.1, z: 3.35, ry: Math.PI }); guardaSol(chao, m, { x: 4.15, y: 0.1, z: 2.82 });
+  espreguicadeira(chao, m, { x: 3.86, y: 0.1, z: 2.25, ry: Math.PI }); espreguicadeira(chao, m, { x: 3.86, y: 0.1, z: 3.4, ry: Math.PI }); guardaSol(chao, m, { x: 4.12, y: 0.1, z: 2.82 });
   // A fogueira, com as cadeiras em volta
   const FOGO = [-3.05, 2.75]; fogueira(chao, m, { x: FOGO[0], z: FOGO[1] });
   chao.por_(m.caminho, new CylinderGeometry(1.25, 1.25, 0.05, 28), { x: FOGO[0], y: 0.01, z: FOGO[1] });
@@ -92,11 +103,11 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   const veiculo = carro(m); veiculo.position.set(6.75, 0.03, 2.45); veiculo.rotation.y = -Math.PI / 2 + 0.05; veiculo.scale.setScalar(0.9); mundo.add(veiculo);
 
   const arvores = [[-12.6, -3.4, 1.2, 0], [-10.9, -4.9, 1.05, 0], [-9, -5.9, 1.3, 0], [-7, -4.7, 1.2, 0], [-5.2, -6.4, 1.35, 0], [-2.9, -5.2, 1.2, 0], [-0.6, -6.6, 1.45, 0], [2.6, -4.9, 1.25, 0], [4.4, -6, 1.3, 0], [6.6, -5.4, 1.1, 0], [8.2, -4.7, 1.3, 0], [10.4, -4.6, 1.05, 0], [12.4, -3.2, 1.2, 0], [14.2, -4.6, 1.3, 0], [-14.6, -4.8, 1.35, 0], [-14.4, -0.6, 1, 0], [14.6, -0.4, 0.95, 0],
-    [-12.3, 1.2, 0.8, 1], [-11.9, 3.7, 0.9, 1], [-6.75, 2.6, 0.6, 1], [12.3, 3.5, 0.95, 1], [12.6, 0.6, 0.8, 1], [-6.4, 5.4, 0.5, 1], [3.4, 5.4, 0.5, 1], [7.4, 5.35, 0.55, 1], [-3.2, 5.45, 0.45, 1], [-2.1, 0.95, 0.42, 1], [3.95, 0.7, 0.45, 1], [7.35, -0.4, 0.5, 1], [-6.9, -1.6, 0.6, 1]];
+    [-12.3, 1.2, 0.8, 1], [-11.9, 3.7, 0.9, 1], [-6.75, 2.6, 0.6, 1], [12.3, 3.5, 0.95, 1], [12.6, 0.6, 0.8, 1], [-6.4, 5.4, 0.5, 1], [3.4, 5.4, 0.5, 1], [7.4, 5.35, 0.55, 1], [-3.2, 5.45, 0.45, 1], [-2.45, 1.62, 0.4, 1], [3.9, 1.3, 0.4, 1], [7.35, -0.4, 0.5, 1], [-6.9, -1.6, 0.6, 1]];
   arvores.forEach(([x, z, s, tipo], i) => arvore(chao, m, { x, z, s, tipo, giro: i * 1.7 }));
   // Lavanda ao longo dos caminhos, e capim solto onde não há nada
   for (const [x1, z1, x2, z2, n] of [[-1.95, 4.95, -2.7, 4.95, 3], [-0.25, 4.95, 2.6, 4.95, 9], [-9.6, 4.98, -7.2, 4.98, 7], [4.4, 4.98, 6.6, 4.98, 6], [8.6, 4.98, 10.8, 4.98, 6], [-2, 5.3, -2, 6.6, 4], [-0.2, 5.5, -0.2, 6.6, 4], [-0.15, 2.95, -0.15, 3.65, 3], [-5.55, 1.3, -5.55, 3.6, 6]]) for (let i = 0; i < n; i++) lavanda(chao, m, { x: x1 + ((x2 - x1) * i) / (n - 1), z: z1 + ((z2 - z1) * i) / (n - 1), s: 0.72 + (i % 3) * 0.1, giro: i * 2.1 });
-  const livre = (x, z) => !(Math.abs(z - 4.35) < 0.55 || (Math.abs(x + 1.1) < 0.75 && z > 2) || (Math.abs(x + 4.9) < 0.55 && z > 0) || (Math.abs(x - 5) < 0.55 && z > 0) || (x > 0.3 && x < 4.8 && z > 1.6 && z < 4) || (Math.abs(x - 6.75) < 0.85 && z > 0.9 && z < 4) || Math.hypot(x - FOGO[0], z - FOGO[1]) < 1.35 || (z < 3.4 && z > -4 && x > -11 && x < 12 && !(z > 1.6 && x > -4 && x < 7)));
+  const livre = (x, z) => !(Math.abs(z - 4.35) < 0.55 || (Math.abs(x + 1.1) < 0.75 && z > 2) || (Math.abs(x + 4.7) < 0.55 && z > 0) || (Math.abs(x - 5) < 0.55 && z > 0) || ((Math.abs(x - 9.04) < 0.6 || Math.abs(x + 8.17) < 0.6) && z > 2.6 && z < 4.6) || (x > 0.3 && x < 4.8 && z > 1.6 && z < 4) || (Math.abs(x - 6.75) < 0.85 && z > 0.9 && z < 4) || Math.hypot(x - FOGO[0], z - FOGO[1]) < 1.35 || (z < 3.4 && z > -4 && x > -11 && x < 12 && !(z > 1.6 && x > -4 && x < 7)));
   const solto = sorteio(77); const pontos = []; for (let i = 0; i < 1500; i++) { const x = (solto() - 0.5) * 31; const z = -5 + solto() * 13.5; const s = 0.7 + solto() * 0.8; if (livre(x, z)) pontos.push([x, z, s]); }
   const relvado = new Pecas(); capim(relvado, m, pontos); mundo.add(relvado.grupo(false)); // o capim não faz sombra: custava caro e mal se via
   mundo.add(chao.grupo());
@@ -104,42 +115,46 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   const reflexo = m.agua.emissiveMap = m.agua.bumpMap.clone(); m.agua.bumpMap.repeat.set(1.6, 1.2); reflexo.repeat.set(1.3, 0.95);
 
   /* ── O varal de luzes, da varanda da recepção até a piscina ── */
-  const varal = new Pecas(); const fios = [[3.4, 2.05, 1.95], [4.62, 1.75, 3.75], [0.52, 1.75, 3.8], [0.95, 2.05, 1.95]];
+  const varal = new Pecas(); const fios = [[3.4, 2.0, 0.42], [3.12, 1.75, 3.78], [0.52, 1.75, 3.78], [0.95, 2.0, 0.42]]; // das colunas da varanda (a recepção está recuada 1,6)
   for (const i of [1, 2]) varal.por_(m.madeira, new CylinderGeometry(0.03, 0.035, 1.8, 7), { x: fios[i][0], y: 0.9, z: fios[i][2] });
   for (let i = 0; i < 3; i++) for (let k = 0; k <= 9; k++) {
     const em = (q) => fios[i].map((a, j) => a + (fios[i + 1][j] - a) * q - (j === 1 ? Math.sin(q * Math.PI) * 0.3 : 0)); const a = em(k / 9);
     if (k < 9) { const b = em((k + 1) / 9); const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const c = d.length(); varal.por_(m.escuro, new CylinderGeometry(0.008, 0.008, c, 3).rotateZ(-Math.PI / 2).translate(c / 2, 0, 0), { x: a[0], y: a[1], z: a[2], ry: -Math.atan2(d.z, d.x), rz: Math.asin(d.y / c) }); }
     if (k && k < 9) varal.por_(m.lampada, new SphereGeometry(0.045, 8, 6), { x: a[0], y: a[1] - 0.06, z: a[2] });
   }
-  mundo.add(varal.grupo(false));
+  const luzinhas = varal.grupo(false); mundo.add(luzinhas);
 
   /* ── As unidades ── */
   const feitas = [
-    { casa: chale(m), x: -8.7, z: -0.4, ry: 0.16, pilar: 1.1 },
-    { casa: chale(m, m.telhado2), x: -4.9, z: -2.5, ry: 0.06, pilar: 2.1 },
-    { casa: recepcao(m), x: 0, z: -1.6, ry: 0, pilar: 3.0, larga: 1 },
-    { casa: cabana(m), x: 5.3, z: -1.9, ry: -0.08, pilar: 4.1 },
-    { casa: bangalo(m), x: 9.6, z: 0, ry: -0.18, pilar: 5.3 },
+    { casa: chale(m), x: -8.7, z: -0.4, ry: 0.16, pilar: 1.0, fx: -9, fundo: 5.7, meio: 0.8 },
+    { casa: chale(m, m.telhado2), x: -4.9, z: -2.5, ry: 0.06, pilar: 2.0, fx: -5.4, fundo: 5.7, meio: 0.8 },
+    { casa: recepcao(m), x: 0, z: -1.6, ry: 0, pilar: 3.0, fx: -0.3, fundo: 5.4, meio: 0.68, larga: 1 },
+    { casa: cabana(m), x: 5.3, z: -1.9, ry: -0.08, pilar: 4.0, fx: 4.7, fundo: 4.7, meio: 0.52 },
+    { casa: bangalo(m), x: 9.6, z: 0, ry: -0.18, pilar: 5.0, fx: 8.9, fundo: 5.3, meio: 0.72 },
   ];
+  const MENOR = 0.76; // no financeiro as casas encolhem um pouco, para cada coluna ficar separada da outra
+  const degrade = (g, de, ate) => { const P = g.attributes.position; const a = new Color(de); const b = new Color(ate); const c = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) new Color().lerpColors(a, b, P.getY(i)).toArray(c, i * 3); g.setAttribute('color', new BufferAttribute(c, 3)); return g; };
+  const selos = [0, 1, 2].map(selo);
   const luzBase = new MeshBasicMaterial({ map: mancha, color: CORES.luz, transparent: true, blending: AdditiveBlending, depthWrite: false });
   const unidades = feitas.map((f, i) => {
     const g = f.casa.grupo; g.position.set(f.x, 0, f.z); g.rotation.y = f.ry; mundo.add(g);
     // A luz das janelas no chão
     const poca = new Mesh(new PlaneGeometry(f.larga ? 9 : 6.2, 5), luzBase.clone()); poca.rotation.x = -Math.PI / 2; poca.position.set(0, 0.27, f.larga ? 3 : 2.9); poca.renderOrder = 2; g.add(poca);
-    // O pilar do financeiro
-    const larg = f.larga ? 7 : 4.2;
-    const pilar = new Mesh(bloco(larg, 1, f.larga ? 4.8 : 4.4, 0.05), new MeshStandardMaterial({ color: CORES.roxo, roughness: 0.5, emissive: CORES.roxoVivo, emissiveIntensity: 0.12 }));
-    pilar.castShadow = pilar.receiveShadow = true; pilar.visible = false; pilar.position.set(f.x, 0, f.z); pilar.rotation.y = f.ry; mundo.add(pilar);
-    // O anel da limpeza
-    const anel = new Mesh(new RingGeometry(f.larga ? 3.95 : 2.75, f.larga ? 4.25 : 3.05, 64), new MeshBasicMaterial({ color: CORES.claro, transparent: true, opacity: 0, depthWrite: false })); anel.rotation.x = -Math.PI / 2; anel.position.set(f.x, 0.09, f.z + 0.3); if (f.larga) anel.scale.y = 0.78; mundo.add(anel);
-    return { ...f, i, g, poca, barra: pilar, alto: f.pilar, anel, subiu: 0, limpo: 0, acesa: 0, ordem: [1, 3, 0, 4, 2][i] };
+    // A coluna do financeiro: escura no pé, viva no alto, com uma tampa clara
+    const larg = (f.larga ? 7.15 : i < 2 ? 4 : 4.35) * MENOR; const fundo = f.fundo * MENOR; const pilar = new Group();
+    const corpo = new Mesh(degrade(new BoxGeometry(larg, 1, fundo).translate(0, 0.5, 0), '#4a2470', '#a45ce6'), new MeshLambertMaterial({ vertexColors: true, emissive: '#5a1f8f', emissiveIntensity: 0.18 })); corpo.castShadow = corpo.receiveShadow = true;
+    const tampa = new Mesh(new BoxGeometry(larg + 0.1, 0.09, fundo + 0.1), new MeshLambertMaterial({ color: '#b79af0', emissive: CORES.roxoVivo, emissiveIntensity: 0.35 })); tampa.receiveShadow = true;
+    pilar.add(corpo, tampa); pilar.visible = false; mundo.add(pilar);
+    // O selo da limpeza, em cima da casa
+    const anel = new Sprite(new SpriteMaterial({ map: selos[0], transparent: true, opacity: 0, depthTest: false })); anel.center.set(0.5, 0); anel.renderOrder = 5; anel.visible = false; mundo.add(anel);
+    return { ...f, i, g, poca, barra: pilar, corpo, tampa, alto: f.pilar, anel, subiu: 0, limpo: 0, pulo: 0, acesa: 0, ordem: [1, 3, 0, 4, 2][i] };
   });
 
   /* ── As lâmpadas do caminho ── */
   const lampadas = []; const poste = new Pecas();
-  const luzes = [[-1.9, 5.5], [-0.3, 5.5], [-2.7, 3.72], [-4.2, 4.88], [-5.6, 3.72], [-7.2, 4.88], [-8, 3.72], [1.2, 4.88], [3.4, 4.88], [6.2, 3.72], [8.6, 4.88]];
+  const luzes = [[-1.9, 5.5], [-0.3, 5.5], [-1.9, 3.75], [-4.1, 4.88], [-5.6, 3.72], [-7, 4.88], [-7.55, 3.72], [1.2, 4.88], [3.4, 4.88], [5.7, 3.72], [8.6, 4.88]];
   for (const [x, z] of luzes) {
-    poste.por_(m.escuro, new CylinderGeometry(0.035, 0.045, 0.55, 6), { x, y: 0.27, z });
+    poste.por_(m.escuro, new CylinderGeometry(0.035, 0.04, 0.55, 8), { x, y: 0.29, z }).por_(m.escuro, new CylinderGeometry(0.07, 0.08, 0.13, 10), { x, y: 0.07, z });
     const mat = new MeshStandardMaterial({ color: CORES.claro, emissive: CORES.luz, emissiveIntensity: 0 });
     const b = new Mesh(new SphereGeometry(0.075, 12, 8), mat); b.position.set(x, 0.6, z);
     const l = new Mesh(new PlaneGeometry(2.6, 2.6), luzBase.clone()); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.1, z); l.renderOrder = 2;
@@ -159,7 +174,7 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
     m.agua.bumpMap.offset.set(relogio * 0.018, relogio * 0.012); reflexo.offset.set(-relogio * 0.012, relogio * 0.02);
     fumaca.forEach((s, i) => {
       const q = (relogio * 0.11 + i / fumaca.length) % 1; const u = unidades[3];
-      s.position.set(u.x + 0.95 + q * q * 1.5 + Math.sin(relogio * 0.7 + i) * 0.08 * q, 3.75 + q * 2.1 + u.subiu * u.alto, u.g.position.z - 0.65); s.scale.setScalar(0.35 + q * 1.5); s.material.opacity = 0.26 * Math.sin(Math.min(1, q * 1.15) * Math.PI) * atual.vivo;
+      s.position.set(u.g.position.x + 0.95 * u.g.scale.x + q * q * 1.5 + Math.sin(relogio * 0.7 + i) * 0.08 * q, 3.75 * u.g.scale.x + q * 2.1 + u.subiu * u.alto, u.g.position.z - 0.65 * u.g.scale.x); s.scale.setScalar(0.35 + q * 1.5); s.material.opacity = 0.26 * Math.sin(Math.min(1, q * 1.15) * Math.PI) * atual.vivo;
     });
     const fogo = prender(noite * 1.4); clarao.material.opacity = fogo * (0.42 + 0.06 * Math.sin(relogio * 9) + 0.04 * Math.sin(relogio * 14.3)); clarao.visible = fogo > 0.01;
     chamas.forEach((s, i) => { const q = (relogio * 1.15 + i / chamas.length) % 1; s.position.set(FOGO[0] + Math.sin(relogio * 5 + i * 2.1) * 0.05 * (1 + q), 0.2 + q * 0.62, FOGO[1] + Math.cos(relogio * 4.2 + i * 1.7) * 0.05); s.scale.set(0.46 * (1 - q * 0.75), 0.62 * (1 - q * 0.5), 1); s.material.opacity = fogo * (1 - q) * 0.95; s.visible = fogo > 0.01; });
@@ -202,7 +217,7 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
   /* ── Andamento ── */
   let nome = 'topo'; let t = 0; let relogio = 0; let formato = 2; let mexeSombra = 2; let devendo = false; let vez = false;
   const atual = { olho: new Vector3(), alvo: new Vector3(), sol: new Vector3(), cor: new Color(), luz: 0, ceu: 0, roxa: 0, janelas: 0, largura: 0, altura: 0, vivo: 0 };
-  const _v = new Vector3(); const _c = new Color(); const corLimpar = new Color('#ffffff'); const corLimpando = new Color(CORES.azul); const corPronto = new Color(CORES.ok);
+  const _v = new Vector3(); const _c = new Color(); 
 
   function aproximar(dt, ja) {
     const e = ESTADOS[nome]; const k = (de, ate, r) => (ja ? ate : mira(de, ate, dt, r));
@@ -240,14 +255,18 @@ export function criar(canvas, { sombra = 2048, dpr = 1.5, transparente = true, f
       u.casa.vidro.emissiveIntensity = j * 1.15; u.poca.material.opacity = prender(j * 0.2, 0, 0.42) * (1 - u.subiu); u.poca.visible = u.poca.material.opacity > 0.004;
       const antes = u.subiu; u.subiu = f(u.subiu, fin && (ja || t > 0.25 + u.i * 0.16) ? 1 : 0, 3.4);
       if (Math.abs(antes - u.subiu) > 0.0004) mexeu = true;
-      u.g.position.set(u.x, u.subiu * u.alto, u.z + (0 - u.z) * u.subiu * 0.6);
-      u.barra.visible = u.subiu > 0.004; u.barra.scale.y = Math.max(0.001, u.subiu * u.alto); u.barra.position.z = u.g.position.z + 0.45;
-      // Limpeza: branco (a limpar), azul (em limpeza), verde (pronto), uma unidade por vez
+      const s = u.subiu; const tam = 1 - (1 - MENOR) * s; const topo = s * u.alto; const giro = u.ry * (1 - 0.75 * s);
+      u.g.position.set(u.x + (u.fx - u.x) * s, topo, u.z + (-1.55 - u.z) * s); u.g.scale.setScalar(tam); u.g.rotation.y = giro;
+      u.barra.visible = s > 0.004; u.barra.rotation.y = giro; u.barra.position.set(u.g.position.x + Math.sin(giro) * u.meio * tam, 0, u.g.position.z + Math.cos(giro) * u.meio * tam);
+      u.corpo.scale.y = Math.max(0.001, topo); u.tampa.position.y = topo - 0.03;
+      // Limpeza: branco (a limpar), azul (em limpeza), verde (pronto), uma unidade por vez. O
+      // selo fica em cima da casa: em volta dela, o anel de antes sumia atrás de tudo
       const fase = limpa ? (ja ? [2, 1, 2, 0, 0][u.i] : prender((t - 0.6 - u.ordem * 0.75) / 0.8, 0, 2)) : 0;
-      _c.copy(corLimpar); if (fase > 0) _c.lerp(corLimpando, suave(prender(fase))); if (fase > 1) _c.lerp(corPronto, suave(prender(fase - 1)));
-      u.limpo = f(u.limpo, limpa ? 1 : 0, 5); u.anel.material.color.copy(_c); u.anel.material.opacity = u.limpo; u.anel.visible = u.limpo > 0.01;
+      u.limpo = f(u.limpo, limpa ? 1 : 0, 5); u.anel.visible = u.limpo > 0.01;
+      const mapa = selos[Math.round(fase)]; if (u.anel.material.map !== mapa) { u.anel.material.map = mapa; u.pulo = ja ? 0 : 1; } u.pulo = f(u.pulo, 0, 5);
+      const e = 1.15 * (0.6 + 0.4 * u.limpo) * (1 + 0.2 * u.pulo); u.anel.scale.set(e, e * 1.156, 1); u.anel.material.opacity = u.limpo; u.anel.position.set(u.x + (u.larga ? -1.1 : 0), u.casa.altura + 0.1, u.z + 0.7);
     }
-    const acesas = prender(atual.janelas / 1.25) * unidades[2].acesa; m.agua.emissiveIntensity = 0.12 + 0.75 * acesas; m.lampada.emissiveIntensity = acesas * 2.6; ceuForca.value = 0.25 + atual.ceu * 0.7;
+    const acesas = prender(atual.janelas / 1.25) * unidades[2].acesa; m.agua.emissiveIntensity = 0.12 + 0.75 * acesas; m.lampada.emissiveIntensity = acesas * 2.6; luzinhas.visible = unidades[2].subiu < 0.6; luzinhas.scale.y = 1 - Math.min(1, unidades[2].subiu / 0.6); ceuForca.value = 0.25 + atual.ceu * 0.7;
     animar(acesas);
     quente.intensity = atual.janelas * 9 * unidades[2].acesa * (1 - unidades[2].subiu);
 

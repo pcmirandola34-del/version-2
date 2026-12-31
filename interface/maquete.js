@@ -11,11 +11,11 @@
 //     e ela só se apaga quando a tela já desenhou.
 //   - A pressa. O arquivo 3D é pedido assim que a página se monta, a placa de vídeo se
 //     prepara em segundo plano, e no topo a cena entra já acesa, igual à imagem.
-//   - O freio. Fora da tela, ou com a
-//     aba escondida, nada é desenhado; parada, ou com o dedo rolando a
-//     página, a cena anda a meia velocidade. Se o
-//     aparelho não acompanha, a tela perde definição e, se nem assim, sai: fica a
-//     imagem. Também fica a imagem sem placa de vídeo, com "reduzir movimento" e com
+//   - O freio. Fora da tela, ou com a aba escondida, nada é desenhado; parada, ou com
+//     o dedo rolando a página, a cena anda a meia velocidade. Se o aparelho não
+//     acompanha, a tela perde definição. Se nem assim, entra a imagem, e a maquete
+//     tenta mais uma vez depois de 10 segundos: a lentidão pode ter sido de outro
+//     programa. Na segunda, fica a imagem até o fim da visita. Também fica a imagem sem placa de vídeo, com "reduzir movimento" e com
 //     economia de dados ligada.
 
 (() => {
@@ -78,6 +78,8 @@
   let soma = 0;
   let contados = 0;
   let acabou = false;
+  let folga = 0;         // o respiro depois de uma lentidão: até ele acabar, fica a imagem
+  let folgas = 0;
   let ajeitar = 0;
 
   const cenaDe = (p) => (p.dataset.cena === 'dia' ? hora || 'canais' : p.dataset.cena);
@@ -126,7 +128,19 @@
     contados = 0;
     if (media <= LENTO) return;
     // Lento demais vai direto ao nível mais leve: a decisão sai antes de a cena sossegar
-    if (nivel < NITIDEZ.length - 1) { nivel = media > LENTO * 1.6 ? NITIDEZ.length - 1 : nivel + 1; medir(); } else desistir();
+    if (nivel < NITIDEZ.length - 1) { nivel = media > LENTO * 1.6 ? NITIDEZ.length - 1 : nivel + 1; medir(); } else descansar();
+  }
+
+  // A lentidão pode ser de outro programa, e passar: na primeira vez a imagem entra no lugar
+  // e a maquete tenta de novo dali a pouco. Na segunda, fica a imagem
+  function descansar() {
+    if (folgas) { desistir(); return; }
+    folgas = 1;
+    apagar();
+    if (palco) palco.classList.remove('palco--vivo');
+    palco = null;
+    tela.remove();
+    folga = H.depois(() => { folga = 0; mudarDePalco(); }, 10000);
   }
 
   function desenhar(agora) {
@@ -150,7 +164,7 @@
 
   // Leva a tela para o palco à vista. Ela já chega com a cena de lá pronta
   function mudarDePalco() {
-    if (!modelo) return;
+    if (!modelo || folga) return;
     const novo = palcos.find((p) => naTela.get(p)) || null;
     if (!novo) { apagar(); return; }
     if (novo !== palco) {

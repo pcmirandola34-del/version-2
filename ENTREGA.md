@@ -645,6 +645,11 @@ O passo a passo de quando o ramo for liberado está em
 - **Imagem e cena ao vivo têm a mesma câmera.** A imagem só se apaga quando a tela 3D
   já desenhou. Mudou a câmera ou o modelo: refazer o arquivo 3D e as imagens, os dois,
   senão a troca dá um salto.
+- **A moldura da maquete não tira a altura da foto.** A do celular e a do computador têm
+  proporções diferentes, e a do outro tamanho chega um instante depois de a janela cruzar
+  640 px. Até 31/12/2026 a página saltava 286 px nessa hora, e a falha parecia só
+  computador ocupado, porque nem sempre aparecia. A foto agora preenche a moldura
+  (`.palco__foto`, em `css/secoes.css`).
 - **O interruptor sem JavaScript não faz nada.** Ficava à vista mesmo assim. Hoje some,
   e a seção vem acesa.
 - **O toque no instante em que a pousada se acendia sozinha apagava tudo.** Quem tocou
@@ -1058,13 +1063,34 @@ A janela que muda de tamanho falhou uma vez, junto com outro teste, e passou soz
 rodaram de novo depois desta mudança: as 83 larguras, o WebKit e a prova do pacote dentro do
 site.
 
+### Depois dos consertos de 31/12/2026
+
+O que foi consertado está em [decisoes/maquete-em-3d.md](decisoes/maquete-em-3d.md).
+
+| O que | Resultado |
+| --- | --- |
+| Conferência (`conferir.cjs`) | 54 de 54 |
+| Janela mudando de tamanho | a leitura sai no máximo 2 px do lugar. A falha que ia e vinha tinha causa, e foi corrigida: a moldura da maquete tirava a altura da foto |
+| Firefox, 1366 e 390 px, português e inglês | 76 de 76, sem as fotos |
+| Varredura em nove larguras (`varrer.cjs`) e casos (`casos.cjs`) | nenhum achado, nenhum defeito |
+| 83 larguras (`sonda3.cjs larguras`) | nenhum transbordo, nenhum salto de letra |
+| Maquete (`tresd/provar.cjs`) | acima do mínimo em todas as cenas: 50 quadros por segundo no computador e 30 no celular simulado, que fez de 49 a 60; o freio passou nas 9 provas |
+| Peso por seção (`peso.cjs`), 1440 px | 60 quadros por segundo em todas, parada e rolando |
+
+Numa das rodadas do dia, com outros programas usando mais da metade do processador, duas
+cenas de "Um dia" ficaram em 47 e 48 no computador. Repetida, passou.
+
+Não rodaram de novo depois desta mudança: o WebKit, o carregamento e a prova do pacote
+dentro do site.
+
 ### O que precisou repetir
 
 Este computador tem dois núcleos, e outros programas estavam abertos. As medidas de tempo
 que falharam com ele ocupado foram repetidas antes de qualquer conclusão:
 
 - "Janela mudando de tamanho", na conferência: falhou com a máquina ocupada; repetida com
-  ela livre, a leitura saiu do lugar 1 px no máximo.
+  ela livre, a leitura saiu do lugar 1 px no máximo. Em 31/12/2026 se viu que era um
+  defeito da página, já corrigido.
 - A varredura em 520 px parou por demora da ferramenta; repetida, nenhum achado.
 - **A rolagem no celular simulado está na beira do limite,** que é 10% dos quadros acima
   de 50 ms. Com o computador livre deu 19 em 226 (8%). Na rodada final, com um jogo aberto

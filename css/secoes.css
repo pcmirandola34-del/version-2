@@ -18,8 +18,10 @@
    a tela dele entra por cima, com a classe "palco--vivo", e a imagem se apaga. As duas
    têm a mesma câmera: a troca não dá salto. */
 .palco { position: relative; pointer-events: none; }
-.palco__foto { display: block; }
-.palco__foto img { width: 100%; height: auto; }
+/* A altura é a da moldura (aspect-ratio), e não a da foto: a do celular e a do computador
+   têm proporções diferentes, e a troca de uma pela outra faria a página saltar */
+.palco__foto { position: absolute; inset: 0; display: block; }
+.palco__foto img { width: 100%; height: 100%; object-fit: cover; }
 .palco__foto,
 .dia__foto { transition: opacity 0.7s ease; }
 .palco__tela { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s ease; }
@@ -582,7 +584,7 @@ html:not(.js) .chave__botao { padding: 0; border: 0; background: none; text-alig
   align-items: center;
   width: 100%;
   margin: 0;
-  padding: 0 0 46px;
+  padding: 0 0 54px;
   border: 0;
   border-radius: 14px;
   background: none;
@@ -615,13 +617,15 @@ html:not(.js) .chave__botao { padding: 0; border: 0; background: none; text-alig
 .chave__metal {
   position: absolute;
   z-index: 0;
+  /* A cabeça fica inteira atrás do chaveiro, e o segredo, inteiro à vista embaixo dele.
+     No tom mais escuro do metal, para não se confundir com o chaveiro claro */
   left: 50%;
-  top: 12px;
-  width: 42px;
-  height: 156px;
-  fill: var(--chaveiro-metal-1);
+  top: 25px;
+  width: 40px;
+  height: 146px;
+  fill: var(--chaveiro-metal-2);
   transform-origin: 50% 0;
-  rotate: -20deg;
+  rotate: -14deg;
   translate: -50% 0;
 }
 .chaves--vivo .chave__nome {
@@ -680,8 +684,8 @@ html:not(.js) .chave__botao { padding: 0; border: 0; background: none; text-alig
 @media (max-width: 640px) {
   .chaves { grid-template-columns: minmax(0, 1fr); }
   .chaves--vivo { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-inline: calc(12px - var(--margem)); padding: 12px 10px 16px; border-radius: 22px; }
-  .chaves--vivo .chave__botao { padding-bottom: 36px; }
-  .chave__metal { width: 37px; height: 138px; rotate: -17deg; }
+  .chaves--vivo .chave__botao { padding-bottom: 50px; }
+  .chave__metal { width: 36px; height: 134px; rotate: -12deg; }
   .chaves--vivo .chave__nome { min-height: 86px; padding: 14px 5px 8px; border-radius: 11px; font-size: calc(12px + var(--cel) * 2); letter-spacing: -0.03em; -webkit-hyphens: auto; hyphens: auto; }
   .chaves--vivo .ficha--aberta .ficha__aberta { display: flex; padding: 12px 12px 16px; border-radius: 16px; }
   .chaves--vivo .ficha__aberta .ficha__texto { align-self: auto; margin: 14px 4px 12px; padding: 0; font-size: calc(16px + var(--cel) * 1.5); }
